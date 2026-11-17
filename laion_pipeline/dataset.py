@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from skimage.transform import resize
+from tqdm import tqdm
 
 from laion_pipeline.preprocess import ReplicationArrays, build_replication_arrays
 
@@ -102,7 +103,10 @@ class HigherVisualDataset(torch.utils.data.Dataset):
             raise RuntimeError("image and beta counts differ")
 
     def preload(self) -> None:
-        self.resized = [self._resized_chw(i) for i in range(len(self))]
+        self.resized = [
+            self._resized_chw(i)
+            for i in tqdm(range(len(self)), desc=f"resize {self.split}", dynamic_ncols=True, file=sys.stderr)
+        ]
         self.stimuli = None
 
     def __len__(self) -> int:
