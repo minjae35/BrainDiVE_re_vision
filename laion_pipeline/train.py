@@ -9,6 +9,7 @@ The 10-epoch run uses the first steps of the original 100-epoch decay.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import logging
 import random
@@ -30,8 +31,8 @@ from laion_pipeline.dataset import (
 from laion_pipeline.metrics import summarize_r2, voxel_r2
 from laion_pipeline.preprocess import ReplicationArrays
 
-CACHE = Path("/workspace/BrainDiVE_re_vision/cache/sub-01_replication_higher.npz")
 RUNS = Path("/workspace/BrainDiVE_re_vision/runs")
+CACHE_DIR = Path("/workspace/BrainDiVE_re_vision/cache")
 
 LR_INIT = 3e-4
 LR_DECAY = 0.5
@@ -165,28 +166,59 @@ def train_one(readout, backbone, loader, test_loader, device, epochs, decay_epoc
     return history
 
 
-def run(tag: str, epochs: int, decay_epochs: int, models: tuple[str, ...]) -> dict:
+def cache_path(subject_id: str) -> Path:
+    return CACHE_DIR / f"{subject_id}_replication_higher.npz"
+
+
+def _write_metrics(run_root: Path, config: dict, name: str, history: list) -> dict:
+    path = run_root / "metrics.json"
+    with open(run_root / ".metrics.lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        results = json.loads(path.read_text()) if path.exists() else {"config": config, "models": {}}
+        results["config"] = config
+        results["models"][name] = {"history": history, "test_r2": history[-1]}
+        if "real" in results["models"] and "shuffle" in results["models"]:
+            real = results["models"]["real"]["test_r2"]
+            control = results["models"]["shuffle"]["test_r2"]
+            results["real_beats_shuffle"] = (
+                real["mean_r2"] > control["mean_r2"] and real["median_r2"] > control["median_r2"]
+            )
+            results["checkpoint"] = "Epoch 100 is pre-specified. Test R2 is not used to choose it."
+        path.write_text(json.dumps(results, indent=2))
+        fcntl.flock(lock, fcntl.LOCK_UN)
+    return results
+
+
+def run(tag: str, epochs: int, decay_epochs: int, models: tuple[str, ...], subject_id: str = "sub-01") -> dict:
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is not available in the braindive environment")
     device = torch.device("cuda:0")
     torch.backends.cudnn.benchmark = True
-    run_root = RUNS / "sub-01" / tag
+    run_root = RUNS / subject_id / tag
     run_root.mkdir(parents=True, exist_ok=True)
+    log_name = "train.log" if len(models) > 1 else f"train_{models[0]}.log"
     logging.basicConfig(
-        filename=run_root / "train.log",
+        filename=run_root / log_name,
         level=logging.INFO,
         format="%(asctime)s %(message)s",
         force=True,
     )
-    log = logging.getLogger("train")
-    arrays = ReplicationArrays.load(CACHE)
-    if arrays.train_beta.shape != (4712, 9248) or arrays.test_beta.shape != (641, 9248):
-        raise RuntimeError(f"unexpected cached shapes {arrays.train_beta.shape} {arrays.test_beta.shape}")
+    log = logging.getLogger(f"train.{subject_id}.{'-'.join(models)}")
+    cached = cache_path(subject_id)
+    if not cached.exists():
+        raise RuntimeError(f"missing {cached}; build the replication cache before training")
+    arrays = ReplicationArrays.load(cached)
+    if arrays.subject_id != subject_id:
+        raise RuntimeError(f"cache subject {arrays.subject_id} != {subject_id}")
+    if arrays.train_beta.shape[0] != 4712 or arrays.test_beta.shape[0] != 641:
+        raise RuntimeError(f"unexpected image counts {arrays.train_beta.shape} {arrays.test_beta.shape}")
+    if arrays.train_beta.shape[1] != arrays.n_higher_voxels or arrays.test_beta.shape[1] != arrays.n_higher_voxels:
+        raise RuntimeError("beta width does not match this subject's higher-visual mask")
 
     import laion_fmri
     from laion_fmri.stimuli import load_stimuli
 
-    subject = laion_fmri.load_subject("sub-01")
+    subject = laion_fmri.load_subject(subject_id)
     stimuli = load_stimuli(subject._data_dir)
     set_seed(SEED)
     train_data = HigherVisualDataset(arrays, "train", stimuli, augment=True)
@@ -202,7 +234,8 @@ def run(tag: str, epochs: int, decay_epochs: int, models: tuple[str, ...]) -> di
     )
 
     config = {
-        "subject": "sub-01",
+        "subject": subject_id,
+        "checkpoint_rule": "Epoch 100 is pre-specified. The shared LAION test scores are not used to select it.",
         "tag": tag,
         "seed": SEED,
         "shuffle_seed": SHUFFLE_SEED,
@@ -229,7 +262,10 @@ def run(tag: str, epochs: int, decay_epochs: int, models: tuple[str, ...]) -> di
             "The shuffle control permutes training betas only and is scored on the true test pairs."
         ),
     }
-    (run_root / "config.json").write_text(json.dumps(config, indent=2))
+    with open(run_root / ".metrics.lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        (run_root / "config.json").write_text(json.dumps(config, indent=2))
+        fcntl.flock(lock, fcntl.LOCK_UN)
     log.info("config %s", json.dumps(config))
 
     print("loading OpenCLIP ViT-B/16", file=sys.stderr, flush=True)
@@ -250,14 +286,7 @@ def run(tag: str, epochs: int, decay_epochs: int, models: tuple[str, ...]) -> di
         history = train_one(
             readout, backbone, loader, test_loader, device, epochs, decay_epochs, model_dir, log,
         )
-        results["models"][name] = {"history": history, "test_r2": history[-1]}
-        if "real" in results["models"] and "shuffle" in results["models"]:
-            real = results["models"]["real"]["test_r2"]
-            control = results["models"]["shuffle"]["test_r2"]
-            results["real_beats_shuffle"] = (
-                real["mean_r2"] > control["mean_r2"] and real["median_r2"] > control["median_r2"]
-            )
-        (run_root / "metrics.json").write_text(json.dumps(results, indent=2))
+        results = _write_metrics(run_root, config, name, history)
     log.info("finished %s", json.dumps({k: v.get("test_r2") for k, v in results["models"].items()}))
     return results
 
@@ -268,9 +297,10 @@ def main() -> None:
     parser.add_argument("--decay-epochs", type=int, default=DECAY_EPOCHS)
     parser.add_argument("--tag", default="smoke10")
     parser.add_argument("--models", default="real,shuffle")
+    parser.add_argument("--subject", default="sub-01")
     args = parser.parse_args()
     models = tuple(part.strip() for part in args.models.split(",") if part.strip())
-    run(args.tag, args.epochs, args.decay_epochs, models)
+    run(args.tag, args.epochs, args.decay_epochs, models, args.subject)
 
 
 if __name__ == "__main__":
