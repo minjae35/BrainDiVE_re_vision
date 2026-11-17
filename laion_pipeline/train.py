@@ -92,13 +92,14 @@ def embedding_of(backbone, image: torch.Tensor) -> torch.Tensor:
     return embedding
 
 
+@torch.no_grad()
 def predict(readout, backbone, loader, device) -> tuple[np.ndarray, np.ndarray]:
     readout.eval()
     predicted = []
     observed = []
     for batch in loader:
         image = batch["image"].to(device, non_blocking=True)
-        with torch.no_grad(), torch.autocast("cuda"):
+        with torch.autocast("cuda"):
             embedding = embedding_of(backbone, image)
         predicted.append(readout.forward_higher(
             embedding, embedding, embedding, [READOUT_KEY],
