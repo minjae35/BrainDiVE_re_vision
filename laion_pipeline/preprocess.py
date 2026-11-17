@@ -51,6 +51,29 @@ def replication_image_sets(metadata: pd.DataFrame, subject_id: str) -> tuple[set
     return unique, test
 
 
+def training_validation_split(train_image, fraction: float = 0.1, seed: int = 0):
+    """Hold out training images for a later checkpoint choice.
+
+    The shared LAION test images are not an input. Repeats are already
+    averaged, so each name is one image. This split was not used to train
+    or to choose the epoch-100 checkpoint.
+    """
+    names = np.asarray(train_image)
+    if names.ndim != 1 or len(names) < 2:
+        raise ValueError("train_image must be one row per training image")
+    if len(np.unique(names)) != len(names):
+        raise ValueError("training images must be unique")
+    if not 0 < fraction < 1:
+        raise ValueError("fraction must be between 0 and 1")
+    n_val = int(round(len(names) * fraction))
+    if n_val <= 0 or n_val >= len(names):
+        raise ValueError("fraction leaves an empty fit or validation set")
+    order = np.random.RandomState(seed).permutation(len(names))
+    val_idx = np.sort(order[:n_val])
+    fit_idx = np.sort(order[n_val:])
+    return fit_idx, val_idx
+
+
 def zscore_session(betas: np.ndarray, train_rows: np.ndarray) -> tuple[np.ndarray, int]:
     """Z-score every trial in the session with training-trial statistics.
 
