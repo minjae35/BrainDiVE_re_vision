@@ -38,6 +38,12 @@ pip-delete-this-directory.txt
 
 # Unit test / coverage reports
 htmlcov/
+
+# Repeat-averaged beta cache built by the sub-01 pipeline test
+cache/
+
+# Encoder runs: logs, checkpoints, and metrics
+runs/
 .tox/
 .nox/
 .coverage
