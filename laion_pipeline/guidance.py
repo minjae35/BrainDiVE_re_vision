@@ -160,14 +160,14 @@ def response_of_image(image_hwc, backbone, readout, indices, device) -> float:
     return float(predicted[indices].mean())
 
 
-def generate(pipe, log, steps: int, scale: float, seed: int, device) -> dict:
+def generate(pipe, log, steps: int, scale: float, seed: int, device, latents=None, desc: str | None = None) -> dict:
     log["steps"] = []
     log["loss"] = None
     log["response"] = None
     torch.cuda.reset_peak_memory_stats(device)
     generator = torch.Generator(device=device).manual_seed(seed)
     original_step = pipe.scheduler.step
-    bar = tqdm(total=steps, desc=f"steps {steps} scale {scale:g}", dynamic_ncols=True, file=sys.stderr)
+    bar = tqdm(total=steps, desc=desc or f"steps {steps} scale {scale:g}", dynamic_ncols=True, file=sys.stderr)
 
     def ticking(*args, **kwargs):
         result = original_step(*args, **kwargs)
@@ -189,6 +189,7 @@ def generate(pipe, log, steps: int, scale: float, seed: int, device) -> dict:
             guidance_scale=0.0,
             num_inference_steps=steps,
             generator=generator,
+            latents=None if latents is None else latents.clone(),
             clip_guidance_scale=scale,
             output_type="np",
         )
