@@ -29,6 +29,22 @@ class SessionArrays:
     n_train_trials: int
 
 
+def official_image_sets(split_name: str, pool: str) -> tuple[set[str], set[str]]:
+    """Train and test image ids from one bundled re:vision split."""
+    from laion_fmri.splits import get_train_test_ids, load_split
+
+    train, test = get_train_test_ids(split_name, pool)
+    train_set, test_set = set(train), set(test)
+    if len(train_set) != len(train) or len(test_set) != len(test):
+        raise RuntimeError(f"{split_name} lists the same image twice")
+    if train_set & test_set:
+        raise RuntimeError(f"{split_name} puts the same image in train and test")
+    loaded = load_split(split_name, pool)
+    if len(train_set) != loaded.n_train or len(test_set) != loaded.n_test:
+        raise RuntimeError(f"{split_name} counts do not match its id lists")
+    return train_set, test_set
+
+
 def replication_image_sets(metadata: pd.DataFrame, subject_id: str) -> tuple[set[str], set[str]]:
     """Unique images for this subject, and the shared LAION images."""
     participant = metadata["participant"].fillna("").astype(str)
@@ -202,6 +218,40 @@ class ReplicationArrays:
             )
 
 
+def _repeat_averaged(subject, sessions, train_images: set[str], test_images: set[str]) -> ReplicationArrays:
+    """Z-score each session from its training trials, then average repeats."""
+    mask = higher_visual_mask(subject)
+    parts = []
+    for session in sessions:
+        print(f"streaming {session}", file=sys.stderr, flush=True)
+        part = load_session(subject, session, train_images, test_images, mask)
+        train_names = set(part.image_name[part.split == "train"])
+        test_names = set(part.image_name[part.split == "test"])
+        if train_names & test_images or test_names & train_images or train_names & test_names:
+            raise RuntimeError(f"{session}: an image repeat crosses the split")
+        parts.append(part)
+    train_name, train_beta, train_reps = average_repetitions(parts, "train")
+    test_name, test_beta, test_reps = average_repetitions(parts, "test")
+    if set(train_name) & set(test_name):
+        raise RuntimeError("averaged train and test image names overlap")
+    counted = subject.metadata.groupby("image_name").size()
+    for names, reps in ((train_name, train_reps), (test_name, test_reps)):
+        for name, rep in zip(names, reps):
+            if int(rep) != int(counted.loc[name]):
+                raise RuntimeError(f"{name} averaged {int(rep)} repeats, metadata has {int(counted.loc[name])}")
+    return ReplicationArrays(
+        subject_id=subject.subject_id,
+        sessions=tuple(sessions),
+        train_image=train_name,
+        train_beta=train_beta,
+        train_reps=train_reps,
+        test_image=test_name,
+        test_beta=test_beta,
+        test_reps=test_reps,
+        n_higher_voxels=int(mask.sum()),
+    )
+
+
 def build_replication_arrays(subject, sessions: list[str] | None = None) -> ReplicationArrays:
     """Stream the requested sessions and return repeat-averaged pairs.
 
@@ -214,23 +264,18 @@ def build_replication_arrays(subject, sessions: list[str] | None = None) -> Repl
     train_images, test_images = replication_image_sets(
         load_stimuli(subject._data_dir).metadata, subject.subject_id,
     )
-    mask = higher_visual_mask(subject)
-    parts = []
-    for session in sessions:
-        print(f"streaming {session}", file=sys.stderr, flush=True)
-        parts.append(load_session(subject, session, train_images, test_images, mask))
-    train_name, train_beta, train_reps = average_repetitions(parts, "train")
-    test_name, test_beta, test_reps = average_repetitions(parts, "test")
-    if set(train_name) & set(test_name):
-        raise RuntimeError("averaged train and test image names overlap")
-    return ReplicationArrays(
-        subject_id=subject.subject_id,
-        sessions=tuple(sessions),
-        train_image=train_name,
-        train_beta=train_beta,
-        train_reps=train_reps,
-        test_image=test_name,
-        test_beta=test_beta,
-        test_reps=test_reps,
-        n_higher_voxels=int(mask.sum()),
-    )
+    return _repeat_averaged(subject, sessions, train_images, test_images)
+
+
+def build_generalization_arrays(subject, split_name: str, sessions: list[str] | None = None) -> ReplicationArrays:
+    """Repeat-averaged pairs for one official split.
+
+    Z-score statistics use trials whose image is in that split's training
+    ids. Test images do not enter the mean or the standard deviation.
+    """
+    sessions = list(subject.get_sessions() if sessions is None else sessions)
+    train_images, test_images = official_image_sets(split_name, subject.subject_id)
+    arrays = _repeat_averaged(subject, sessions, train_images, test_images)
+    if set(arrays.train_image) != train_images or set(arrays.test_image) != test_images:
+        raise RuntimeError(f"{split_name} images are missing from the averaged trials")
+    return arrays
