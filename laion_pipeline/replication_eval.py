@@ -18,7 +18,10 @@ from laion_pipeline.dataset import READOUT_KEY, clip_normalize
 from laion_pipeline.ffa_ofa_eval import PAPER_CATEGORY_GROUPS
 from laion_pipeline.ffa_union_guide import _baseline_path
 from laion_pipeline.guidance_n25 import _normalized_batch
-from laion_pipeline.replication import OPA, ROOT, SEEDS, SUBJECTS, TARGETS
+from laion_pipeline.guidance_seeds import initial_latents, latent_sha256
+from laion_pipeline.replication import (
+    EXTENSION, EXTENSION_SEEDS, EXTENSION_TARGETS, OPA, ROOT, SEEDS, SUBJECTS, TARGETS,
+)
 from laion_pipeline.sub03_score import checkpoint_file, face_columns, image_records, load_readout
 from laion_pipeline.train import cache_path, embedding_of, make_backbone
 
@@ -117,32 +120,44 @@ def shared_test(plans):
     save_scores(pd.DataFrame(rows), "shared_test.csv")
 
 
+def generated_records(name, extension):
+    records = []
+    root, seeds, targets = (EXTENSION, EXTENSION_SEEDS, EXTENSION_TARGETS) if extension else (ROOT, SEEDS, TARGETS)
+    for seed in seeds:
+        if extension:
+            digest = latent_sha256(initial_latents(seed, torch.float16, torch.device("cpu")))
+        else:
+            base = json.loads(_baseline_path(seed).read_text())
+            digest = base["latent_sha256"]
+            records.append(("baseline", seed, base["image"]))
+        for target in targets:
+            path = root / name / target / f"{seed:04d}"
+            record = json.loads((path / "record.json").read_text())
+            if (record["subject"], record["target"], record["seed"], record["latent_sha256"],
+                record["passed"]) != (name, target, seed, digest, True):
+                raise ValueError(f"invalid record {path}")
+            records.append((target, seed, str(path / "image.png")))
+    if not extension and name == "sub-01":
+        records += [(r["guidance_roi"], r["seed"], r["image"]) for r in image_records()
+                    if r["guidance_roi"] != "baseline"]
+    return records
+
+
 @torch.inference_mode()
-def generated(plans):
+def generated(plans, extension=False):
     device = torch.device("cuda:0")
     backbone = make_backbone(device)
     frames = []
     for name in SUBJECTS:
         plan = plans[name]
-        sub = laion_fmri.load_subject(name)
-        cols = dict(plan["columns"])
-        ids = face_columns(sub)
-        cols.update(FFA=ids["FFA_z"], OFA=ids["OFA_z"])
+        if extension:
+            cols = {key: plan["columns"][key] for key in EXTENSION_TARGETS}
+        else:
+            cols = dict(plan["columns"])
+            ids = face_columns(laion_fmri.load_subject(name))
+            cols.update(FFA=ids["FFA_z"], OFA=ids["OFA_z"])
         model = load_readout(checkpoint_file(name), plan["width"], device)
-        records = []
-        for seed in SEEDS:
-            base = json.loads(_baseline_path(seed).read_text())
-            records.append(("baseline", seed, base["image"]))
-            for target in TARGETS:
-                path = ROOT / name / target / f"{seed:04d}"
-                record = json.loads((path / "record.json").read_text())
-                if (record["subject"], record["target"], record["seed"], record["latent_sha256"],
-                    record["passed"]) != (name, target, seed, base["latent_sha256"], True):
-                    raise ValueError(f"invalid record {path}")
-                records.append((target, seed, str(path / "image.png")))
-        if name == "sub-01":
-            records += [(r["guidance_roi"], r["seed"], r["image"]) for r in image_records()
-                        if r["guidance_roi"] != "baseline"]
+        records = generated_records(name, extension)
         for start in tqdm(range(0, len(records), 16), desc=f"{name} predicted ROI means"):
             batch = records[start:start + 16]
             images = [np.asarray(Image.open(p).convert("RGB"), dtype=np.float32) / 255 for _, _, p in batch]
@@ -155,13 +170,16 @@ def generated(plans):
     predicted = pd.concat(frames)
     labels = classify(sorted(predicted.image.unique()), lambda p: Image.open(p).convert("RGB"))
     scored = predicted.merge(labels, on="image", validate="many_to_one")
-    save_scores(scored, "generated.csv")
+    save_scores(scored, (EXTENSION if extension else ROOT) / "generated.csv")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     actions = {"natural": natural, "generated": generated, "shared_test": shared_test}
-    parser.add_argument("source", choices=actions)
+    parser.add_argument("source", choices=(*actions, "extension"))
     args = parser.parse_args()
     plans = json.loads((ROOT / "targets.json").read_text())
-    actions[args.source](plans)
+    if args.source == "extension":
+        generated(plans, extension=True)
+    else:
+        actions[args.source](plans)

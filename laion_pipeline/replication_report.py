@@ -1,5 +1,6 @@
 """Summarize the five participants and render the ranked stimulus panels."""
 
+import argparse
 import json
 import math
 from itertools import product
@@ -16,7 +17,9 @@ from tqdm import tqdm
 
 from laion_pipeline.ffa_union import holm_adjust
 from laion_pipeline.masks import MASK_SOURCE, higher_visual_mask
-from laion_pipeline.replication import CATEGORIES, OPA, ROOT, SEEDS, SUBJECTS, TARGETS, write_json
+from laion_pipeline.replication import (
+    CATEGORIES, EXTENSION, EXTENSION_SEEDS, EXTENSION_TARGETS, OPA, ROOT, SEEDS, SUBJECTS, TARGETS, write_json,
+)
 from laion_pipeline.replication_eval import ATTRIBUTES
 from laion_pipeline.train import RUNS
 
@@ -48,6 +51,50 @@ def accuracy(frame, target):
     return (frame.label == target).mean()
 
 
+def category_row(name, target, guided, n):
+    row = dict(subject=name, target=target)
+    for prefix, table, fractions in (
+        ("generated", guided, (1, .1, .2)), ("natural", n, (1, .01, .02))
+    ):
+        for frac in fractions:
+            subset = top(table, target, frac)
+            key = f"{prefix}_{round(100 * frac)}"
+            row[key] = accuracy(subset, target)
+            row[key + "_n"] = len(subset)
+    row["primary"] = row["generated_10"] - row["natural_1"]
+    row["secondary"] = row["generated_20"] - row["natural_2"]
+    return row
+
+
+def extended_categories():
+    pilot = pd.read_csv(ROOT / "generated.csv")
+    new = pd.read_csv(EXTENSION / "generated.csv")
+    natural = pd.read_csv(ROOT / "natural.csv")
+    previous = pd.read_csv(ROOT / "report/category.csv")
+    categories = []
+    for name in SUBJECTS:
+        n = natural[natural.subject == name]
+        if len(n) != 5353 or n.image.duplicated().any():
+            raise ValueError(f"{name}: incomplete measured pool")
+        for target in EXTENSION_TARGETS:
+            old = pilot[(pilot.subject == name) & (pilot.target == target)]
+            extra = new[(new.subject == name) & (new.target == target)]
+            if sorted(old.seed) != list(SEEDS) or sorted(extra.seed) != list(EXTENSION_SEEDS):
+                raise ValueError(f"{name}: incomplete {target} seeds")
+            categories.append(category_row(name, target, pd.concat([old, extra]), n))
+    expanded = pd.DataFrame(categories)
+    kept = previous[~previous.target.isin(EXTENSION_TARGETS)]
+    combined = pd.concat([kept, expanded])
+    contrasts = {effect: family(combined.pivot(index="subject", columns="target", values=effect), CATEGORIES)
+                 for effect in ("primary", "secondary")}
+    with TemporaryDirectory(dir=EXTENSION) as tmp:
+        out = Path(tmp) / "report"
+        out.mkdir()
+        expanded.to_csv(out / "category.csv", index=False)
+        write_json(out / "subject_statistics.json", contrasts)
+        out.rename(EXTENSION / "report")
+
+
 def results(natural, generated, plans, out):
     categories, attributes, anatomy, response_matrix = [], [], [], []
     for name in SUBJECTS:
@@ -66,16 +113,7 @@ def results(natural, generated, plans, out):
             response_matrix.append(dict(subject=name, target=target, **diff.mean().to_dict()))
             if target in CATEGORIES:
                 row = dict(subject=name, target=target, baseline=accuracy(base, target))
-                for prefix, table, fractions in (
-                    ("generated", guided, (1, .1, .2)), ("natural", n, (1, .01, .02))
-                ):
-                    for frac in fractions:
-                        subset = top(table, target, frac)
-                        key = f"{prefix}_{round(100 * frac)}"
-                        row[key] = accuracy(subset, target)
-                        row[key + "_n"] = len(subset)
-                row["primary"] = row["generated_10"] - row["natural_1"]
-                row["secondary"] = row["generated_20"] - row["natural_2"]
+                row.update(category_row(name, target, guided, n))
                 row["vs_baseline"] = row["generated_100"] - row["baseline"]
                 categories.append(row)
         for source, a, b in (
@@ -175,4 +213,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--extension", action="store_true")
+    if parser.parse_args().extension:
+        extended_categories()
+    else:
+        main()

@@ -27,6 +27,9 @@ CATEGORIES = {"face": "face", "scene": "place", "body": "body", "text": "charact
 OPA = ("posterior", "anterior")
 TARGETS = (*CATEGORIES, *OPA)
 SEEDS = range(25)
+EXTENSION = ROOT / "body_text_100"
+EXTENSION_TARGETS = ("body", "text")
+EXTENSION_SEEDS = range(25, 100)
 
 
 def write_json(path, obj):
@@ -89,7 +92,7 @@ def prepare():
     write_json(ROOT / "targets.json", plans)
 
 
-def run(subjects, seeds):
+def run(subjects, seeds, targets=TARGETS, output=ROOT):
     plans = json.loads((ROOT / "targets.json").read_text())
     device = torch.device("cuda:0")
     pipe = load_pipe(load_original_pipeline_class(), device)
@@ -102,8 +105,8 @@ def run(subjects, seeds):
         if hashlib.sha256(ckpt.read_bytes()).hexdigest() != plan["checkpoint_sha256"]:
             raise ValueError(f"{name} checkpoint changed")
         readout = load_readout(ckpt, plan["width"], device)
-        for target in TARGETS:
-            folder = ROOT / name / target
+        for target in targets:
+            folder = output / name / target
             folder.mkdir(parents=True, exist_ok=True)
             idx = torch.tensor(plan["columns"][target], device=device)
             pipe.brain_tweak = make_brain_tweak(backbone, readout, idx, log)
@@ -115,9 +118,12 @@ def run(subjects, seeds):
                     continue
                 latents = initial_latents(seed, torch.float16, torch.device("cpu"))
                 digest = latent_sha256(latents)
-                control = json.loads(_baseline_path(seed).read_text())
-                if control["latent_sha256"] != digest or not control["passed"]:
-                    raise ValueError("unmatched baseline")
+                baseline = None
+                if seed in SEEDS:
+                    control = json.loads(_baseline_path(seed).read_text())
+                    if control["latent_sha256"] != digest or not control["passed"]:
+                        raise ValueError("unmatched baseline")
+                    baseline = control["image"]
                 result = generate(pipe, log, 50, 100, seed, device, latents.to(device), f"{target} {seed}")
                 if not result["passed"]:
                     raise RuntimeError(f"invalid gradients {name} {target} {seed}")
@@ -126,17 +132,24 @@ def run(subjects, seeds):
                     stage.mkdir()
                     save_image(result.pop("image"), stage / "image.png")
                     write_json(stage / "record.json", dict(subject=name, target=target,
-                               latent_sha256=digest, baseline=control["image"], **result))
+                               latent_sha256=digest, baseline=baseline, **result))
                     stage.rename(path)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("prepare", "generate"))
-    parser.add_argument("--seeds", nargs="+", type=int, choices=SEEDS, default=SEEDS)
+    parser.add_argument("action", choices=("prepare", "generate", "extend"))
+    parser.add_argument("--seeds", nargs="+", type=int, choices=SEEDS)
+    parser.add_argument("--target", choices=EXTENSION_TARGETS)
     parser.add_argument("--subjects", nargs="+", choices=SUBJECTS, default=SUBJECTS)
     args = parser.parse_args()
-    if args.action == "prepare":
+    if args.target and args.action != "extend":
+        parser.error("--target applies only to extend")
+    if args.action == "extend":
+        if args.seeds:
+            parser.error("extend uses seeds 25–99")
+        run(args.subjects, EXTENSION_SEEDS, (args.target,) if args.target else EXTENSION_TARGETS, EXTENSION)
+    elif args.action == "prepare":
         prepare()
     else:
-        run(args.subjects, args.seeds)
+        run(args.subjects, args.seeds or SEEDS)

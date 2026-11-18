@@ -3,9 +3,9 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from laion_pipeline.replication import opa_split
+from laion_pipeline.replication import EXTENSION_SEEDS, SEEDS, opa_split
 from laion_pipeline.replication_eval import ATTRIBUTES, LABELS, classify_cosines
-from laion_pipeline.replication_report import subject_effect, top
+from laion_pipeline.replication_report import category_row, subject_effect, top
 
 
 class OpaClusters(unittest.TestCase):
@@ -38,3 +38,13 @@ class ReplicationScores(unittest.TestCase):
     def test_exact_test_uses_five_subjects(self):
         self.assertEqual(subject_effect([1, 2, 3, 4, 5])["p"], 2 / 32)
         self.assertEqual(subject_effect([0, 0, 0, 0, 0])["p"], 1)
+
+    def test_extension_ranks_old_and_new_seeds_together(self):
+        seeds = [*SEEDS, *EXTENSION_SEEDS]
+        self.assertEqual(seeds, list(range(100)))
+        guided = pd.DataFrame({"seed": seeds, "body": 0., "label": "text"})
+        guided.loc[[0, 99], ["body", "label"]] = [1., "body"]
+        natural = pd.DataFrame({"image": range(5353), "body": 0., "label": "text"})
+        row = category_row("sub-01", "body", guided, natural)
+        self.assertEqual((row["generated_10_n"], row["natural_1_n"]), (10, 54))
+        self.assertEqual(row["primary"], .2)
