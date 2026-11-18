@@ -15,11 +15,12 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from laion_fmri.splits import list_splits
 from torch.utils.data import DataLoader
 
 from laion_pipeline.dataset import HigherVisualDataset, build_higher_readout
 from laion_pipeline.metrics import summarize_r2, voxel_ols_r2
-from laion_pipeline.preprocess import ReplicationArrays, build_generalization_arrays
+from laion_pipeline.preprocess import ReplicationArrays, build_generalization_arrays, official_image_sets
 from laion_pipeline.train import (
     BATCH_SIZE,
     CACHE_DIR,
@@ -34,8 +35,6 @@ from laion_pipeline.train import (
     train_one,
 )
 
-PILOT_SPLITS = ("tau", "random_0")
-
 
 def generalization_cache(subject_id: str, split_name: str) -> Path:
     return CACHE_DIR / f"{subject_id}_generalization_{split_name}.npz"
@@ -47,35 +46,39 @@ def generalization_dir(subject_id: str, split_name: str) -> Path:
 
 def _load_or_build(subject_id: str, split_name: str) -> ReplicationArrays:
     path = generalization_cache(subject_id, split_name)
+    if path.resolve() == cache_path(subject_id).resolve():
+        raise RuntimeError("generalization cache points at the replication cache")
     if path.exists():
         arrays = ReplicationArrays.load(path)
+        train, test = official_image_sets(split_name, subject_id)
+        if set(arrays.train_image) != train or set(arrays.test_image) != test:
+            raise RuntimeError(f"cached images do not match {split_name}")
     else:
         import laion_fmri
 
         arrays = build_generalization_arrays(laion_fmri.load_subject(subject_id), split_name)
         path.parent.mkdir(parents=True, exist_ok=True)
-        arrays.save(path)
+        arrays.save_new(path)
     if arrays.subject_id != subject_id:
         raise RuntimeError(f"cache subject {arrays.subject_id} != {subject_id}")
     if set(arrays.train_image) & set(arrays.test_image):
         raise RuntimeError("cached train and test images overlap")
-    if path.resolve() == cache_path(subject_id).resolve():
-        raise RuntimeError("generalization cache points at the replication cache")
     return arrays
 
 
 def run(subject_id: str, split_name: str, epochs: int) -> dict:
-    if split_name not in PILOT_SPLITS:
-        raise ValueError(f"this pilot trains {PILOT_SPLITS}")
+    if split_name not in list_splits(subject_id):
+        raise ValueError(f"unknown official split {split_name!r} for {subject_id}")
+    if epochs != 100:
+        raise ValueError("generalization uses the pre-specified epoch 100 checkpoint")
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is not available in the braindive environment")
     device = torch.device("cuda:0")
     torch.backends.cudnn.benchmark = True
     run_root = generalization_dir(subject_id, split_name)
-    if run_root == RUNS / subject_id / "full100" or (RUNS / subject_id / "full100") in run_root.parents:
-        raise RuntimeError("refusing to write inside the replication run")
+    run_root.mkdir(parents=True, exist_ok=False)
     run_dir = run_root / "real"
-    run_dir.mkdir(parents=True, exist_ok=True)
+    run_dir.mkdir()
     logging.basicConfig(
         filename=run_root / "train.log",
         level=logging.INFO,
@@ -156,10 +159,10 @@ def run(subject_id: str, split_name: str, epochs: int) -> dict:
         },
         "history": history,
     }
-    (run_root / "metrics.json").write_text(json.dumps(results, indent=2))
     kept = np.load(run_dir / "voxel_r2.npy")
     if not np.allclose(kept, scores, equal_nan=True, rtol=1e-5, atol=1e-5):
         raise RuntimeError("saved Pearson r² does not match the epoch-100 readout")
+    (run_root / "metrics.json").write_text(json.dumps(results, indent=2))
     print(json.dumps({
         "split": split_name,
         "pearson": summary,

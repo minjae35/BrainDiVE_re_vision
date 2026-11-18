@@ -149,8 +149,9 @@ class Sub01AllSessions(unittest.TestCase):
 
     def test_full_split_counts_and_repeat_average(self):
         cache = PROJECT / "cache" / "sub-01_replication_higher.npz"
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        self.arrays.save(cache)
+        if not cache.exists():
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            self.arrays.save_new(cache)
         self.assertEqual(len(self.arrays.sessions), 30)
         self.assertEqual(len(self.arrays.train_image), 4712)
         self.assertEqual(len(self.arrays.test_image), 641)

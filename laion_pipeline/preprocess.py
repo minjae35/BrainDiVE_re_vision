@@ -8,8 +8,11 @@ training set. Repeats are averaged after that, per image.
 
 from __future__ import annotations
 
+import os
 import sys
 from dataclasses import dataclass
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 import pandas as pd
@@ -201,6 +204,13 @@ class ReplicationArrays:
             test_reps=self.test_reps,
             n_higher_voxels=np.array(self.n_higher_voxels),
         )
+
+    def save_new(self, path: Path) -> None:
+        """Publish a complete cache without replacing an existing file."""
+        with NamedTemporaryFile(dir=path.parent) as tmp:
+            self.save(tmp)
+            tmp.flush()
+            os.link(tmp.name, path)
 
     @classmethod
     def load(cls, path) -> "ReplicationArrays":
