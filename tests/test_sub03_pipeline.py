@@ -25,6 +25,8 @@ from laion_pipeline.sub03_score import (
     standardize,
     within_face,
 )
+from laion_pipeline.sub03_score import checkpoint_file, score_dir
+from laion_pipeline.subject_compare import across_subjects
 from laion_pipeline.train import _write_metrics, cache_path
 
 
@@ -58,8 +60,24 @@ class Sub03Index(unittest.TestCase):
         self.assertNotEqual(int(higher.sum()), 9248)
 
     def test_cache_path_is_separate_from_sub01(self):
-        self.assertNotEqual(cache_path("sub-03"), cache_path("sub-01"))
-        self.assertTrue(str(cache_path("sub-03")).endswith("sub-03_replication_higher.npz"))
+        paths = [cache_path(subject) for subject in ("sub-01", "sub-03", "sub-05", "sub-06", "sub-07")]
+        self.assertEqual(len(set(paths)), 5)
+        self.assertTrue(str(cache_path("sub-05")).endswith("sub-05_replication_higher.npz"))
+        scores = [score_dir(subject) for subject in ("sub-03", "sub-05", "sub-06", "sub-07")]
+        self.assertEqual(len(set(scores)), 4)
+        self.assertNotEqual(checkpoint_file("sub-05"), checkpoint_file("sub-01"))
+
+    def test_subject_means_are_not_pooled_seeds(self):
+        records = [
+            {"subject": "a", "ffa_increase": {"mean": 1.0, "ci95": [0.5, 1.5]}},
+            {"subject": "b", "ffa_increase": {"mean": -1.0, "ci95": [-1.5, -0.5]}},
+        ]
+        summary = across_subjects(records, "ffa_increase")
+        self.assertEqual(summary["n"], 2)
+        self.assertEqual(summary["mean"], 0.0)
+        self.assertEqual(summary["n_seed_ci_above_0"], 1)
+        self.assertEqual(summary["n_seed_ci_below_0"], 1)
+        self.assertIn("one mean per subject", summary["unit"])
 
 
 class Sub03Contrasts(unittest.TestCase):

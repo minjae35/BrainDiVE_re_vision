@@ -1,8 +1,8 @@
-"""Score existing sub-01 images with the sub-03 epoch-100 encoder.
+"""Score existing sub-01 images with one subject's epoch-100 encoder.
 
 The images stay where the sub-01 union run wrote them. This module does
 not generate images, does not train, and does not use those images to
-choose a checkpoint. FFA_z and OFA_z are sub-03 columns.
+choose a checkpoint. FFA and OFA columns come from the scoring subject.
 """
 
 from __future__ import annotations
@@ -24,16 +24,23 @@ from laion_pipeline.guidance_rois import load_png, roi_responses
 from laion_pipeline.masks import MASK_SOURCE, higher_visual_mask
 from laion_pipeline.train import cache_path, embedding_of, make_backbone
 
-IMAGES = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/ffa_union_guidance")
+RUNS = Path("/workspace/BrainDiVE_re_vision/runs")
+IMAGES = RUNS / "sub-01" / "ffa_union_guidance"
 SUB01_SUMMARY = IMAGES / "summary.json"
-OUT = Path("/workspace/BrainDiVE_re_vision/runs/sub-03/independent_score")
-CHECKPOINT = Path("/workspace/BrainDiVE_re_vision/runs/sub-03/full100/real/00100.chkpt")
 KINDS = ("baseline", "FFA", "OFA")
 ROIS = ("FFA1", "FFA2", "OFA", "FFA_z", "OFA_z")
 
 
+def score_dir(subject_id: str) -> Path:
+    return RUNS / subject_id / "independent_score"
+
+
+def checkpoint_file(subject_id: str) -> Path:
+    return RUNS / subject_id / "full100" / "real" / "00100.chkpt"
+
+
 def face_columns(subject) -> dict[str, np.ndarray]:
-    """Sub-03 columns. Nothing here is copied from the sub-01 index lists."""
+    """This subject's columns. Nothing here is copied from another subject."""
     from laion_fmri._paths import ROI_CONTRASTS
 
     higher = higher_visual_mask(subject)
@@ -225,25 +232,29 @@ def natural_reference(names, stimuli, backbone, readout, indices, device, batch_
     return reference
 
 
-def main() -> None:
+def main(subject_id: str = "sub-03") -> None:
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA is not available")
-    if not CHECKPOINT.is_file():
-        raise RuntimeError(f"missing {CHECKPOINT}")
+    checkpoint = checkpoint_file(subject_id)
+    out = score_dir(subject_id)
+    if (out / "summary.json").exists():
+        raise RuntimeError(f"refusing to overwrite {out / 'summary.json'}")
+    if not checkpoint.is_file():
+        raise RuntimeError(f"missing {checkpoint}")
     device = torch.device("cuda:0")
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     import laion_fmri
     from laion_fmri.stimuli import load_stimuli
 
-    subject = laion_fmri.load_subject("sub-03")
+    subject = laion_fmri.load_subject(subject_id)
     numpy_indices = face_columns(subject)
     counts = {name: int(index.size) for name, index in numpy_indices.items()}
-    arrays_path = cache_path("sub-03")
+    arrays_path = cache_path(subject_id)
     names = np.load(arrays_path)["test_image"]
     if len(names) != 641:
         raise RuntimeError(f"expected 641 reference images, found {len(names)}")
     n_voxels = int(np.load(arrays_path)["n_higher_voxels"])
-    readout = load_readout(CHECKPOINT, n_voxels, device)
+    readout = load_readout(checkpoint, n_voxels, device)
     backbone = make_backbone(device)
     indices = {
         name: torch.as_tensor(index, device=device, dtype=torch.long)
@@ -272,8 +283,8 @@ def main() -> None:
         sub01,
     )
     summary = {
-        "subject": "sub-03",
-        "checkpoint": str(CHECKPOINT),
+        "subject": subject_id,
+        "checkpoint": str(checkpoint),
         "images": str(IMAGES),
         "n_images": len(scored),
         "new_images_generated": False,
@@ -281,9 +292,9 @@ def main() -> None:
         "checkpoint_selected_from_these_images": False,
         "threshold_note": (
             "NSD t>2 and LAION faceVsOthers z>2 are not the same criterion. "
-            "FFA_z and OFA_z use sub-03's own z>2 masks."
+            f"FFA_z and OFA_z use {subject_id}'s own z>2 masks."
         ),
-        "quantity": "sub-03 encoder prediction, not measured fMRI",
+        "quantity": f"{subject_id} encoder prediction, not measured fMRI",
         "n_voxels": counts,
         "natural_reference": reference,
         "paired_delta": packed,
@@ -291,11 +302,12 @@ def main() -> None:
         "tests": tests,
         "direction_vs_sub01": comparison,
     }
-    (OUT / "image_scores.json").write_text(json.dumps(scored, indent=2))
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=2))
-    print(json.dumps({"n_voxels": counts, "direction_vs_sub01": comparison}, indent=2))
+    (out / "image_scores.json").write_text(json.dumps(scored, indent=2))
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps({"subject": subject_id, "n_voxels": counts, "direction_vs_sub01": comparison}, indent=2))
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser().parse_args()
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--subject", default="sub-03")
+    main(parser.parse_args().subject)
