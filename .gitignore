@@ -224,3 +224,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local reference copy of the published paper
+/references/BrainDiVE-2306.03089.pdf
