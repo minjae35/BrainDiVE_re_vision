@@ -122,7 +122,7 @@ HUMAN_PROTOCOL = {
     "source": "Luo et al., NeurIPS 2023, Section 4.1 and Table 2",
     "question": "Which group of images has more X?",
     "options": ["FFA", "OFA", "Same"],
-    "paper_attributes": ["photorealistic", "faces", "animals", "abstract", "shapes/lines"],
+    "paper_attributes": ["photorealistic faces", "animals", "abstract shapes/lines"],
     "attributes_not_separate_in_the_paper": [
         "whole human face",
         "face part",
@@ -138,7 +138,7 @@ HUMAN_PROTOCOL = {
     "images_available_here": "25 paired seeds for one LAION-fMRI subject. This is not the paper's 100-image, 4-subject design.",
     "proposed_task": (
         "Show one same-seed pair at a time. Ask which image has more of each attribute, "
-        "with FFA1, OFA, or Same. Keep the paper's five attributes and add the five finer ones above."
+        "with FFA1, OFA, or Same. Keep the paper's three attributes and add the five finer ones above."
     ),
 }
 

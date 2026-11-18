@@ -1,8 +1,11 @@
 import unittest
 
 import numpy as np
+import pandas as pd
 
 from laion_pipeline.replication import opa_split
+from laion_pipeline.replication_eval import ATTRIBUTES, LABELS, classify_cosines
+from laion_pipeline.replication_report import subject_effect, top
 
 
 class OpaClusters(unittest.TestCase):
@@ -15,3 +18,23 @@ class OpaClusters(unittest.TestCase):
         self.assertLess(abs(cosine), 0.02)
         with self.assertRaises(ValueError):
             opa_split(np.zeros((4, 2)))
+
+
+class ReplicationScores(unittest.TestCase):
+    def test_one_winning_prompt_keeps_food_in_five_way_classification(self):
+        scores = np.zeros((1, len(LABELS) + 2 * len(ATTRIBUTES)))
+        scores[0, np.flatnonzero(LABELS == "scene")] = .8
+        scores[0, np.flatnonzero(LABELS == "food")] = .81
+        scores[0, len(LABELS):] = 1
+        result = classify_cosines(scores, ["a"]).iloc[0]
+        self.assertEqual(len(LABELS), 37)
+        self.assertEqual(result.label, "food")
+        self.assertEqual(result.indoor, 0)
+
+    def test_top_fraction_keeps_ties_in_seed_order(self):
+        frame = pd.DataFrame({"seed": range(24, -1, -1), "face": 0})
+        self.assertEqual(top(frame, "face", .1).seed.tolist(), [0, 1, 2])
+
+    def test_exact_test_uses_five_subjects(self):
+        self.assertEqual(subject_effect([1, 2, 3, 4, 5])["p"], 2 / 32)
+        self.assertEqual(subject_effect([0, 0, 0, 0, 0])["p"], 1)

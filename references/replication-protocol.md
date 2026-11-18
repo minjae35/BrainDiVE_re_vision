@@ -13,3 +13,12 @@ For category classification use OpenCLIP CoCa ViT-L/14 LAION-2B, all 37 Appendix
 Summarize each participant first, then take an unweighted mean. Use two-sided exact paired sign flips of the five subject differences and Holm correction within the four primary category contrasts. Report the individual values. For OPA use all seeds for the posterior-minus-anterior contrast on four predeclared CoCa cosine differences: angular/geometric vs rounded/organic shapes, indoor vs outdoor, natural vs man-made, and distant vs close-up scenes. Apply Holm across four attributes. Compare measured-beta top 1% natural retrieval per cluster descriptively. For FFA–OFA, distinguish the guiding subject from the four held-out evaluators of the same images. Subject, seed and human rater are different sampling units. No new human ratings or fMRI acquisition are part of this protocol.
 
 Frozen five-subject target manifest SHA-256 `3008d72cb8a5e54eee03d478acfdcbd9242529c7ee178047773161042a577fdf` (local `runs/replication/targets.json`).
+
+The CoCa probe uses OpenCLIP 4.2.2, architecture `coca_ViT-L-14`, weights `laion2b_s13b_b90k`, HF revision `74207cb7fde8eafc9864451ebd332fa8e75b150f`, SHA-256 `73725652298ad76ed2162caffdae96d8653a05d7a29b6281103e4df81d0ff8ea`. For each OPA attribute subtract the cosine for the second prompt from that for the first.
+
+| Attribute | First prompt | Second prompt |
+|---|---|---|
+| Angular | a photo of angular geometric shapes | a photo of rounded organic shapes |
+| Indoor | a photo of an indoor scene | a photo of an outdoor scene |
+| Natural | a photo of a natural scene | a photo of a man-made scene |
+| Distant | a photo of a distant scene | a close-up photo of a scene |
