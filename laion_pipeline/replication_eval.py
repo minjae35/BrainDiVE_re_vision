@@ -53,18 +53,23 @@ def save_scores(scored, filename):
 
 
 @torch.inference_mode()
-def classify(keys, get_image):
+def coca_cosines(keys, get_image, prompts):
     model, _, transform = open_clip.create_model_and_transforms(MODEL, pretrained=WEIGHTS, device="cuda")
     model.eval()
-    prompts = [p for _, group in PAPER_CATEGORY_GROUPS for p in group]
-    prompts.extend(p for pair in ATTRIBUTES.values() for p in pair)
     tokens = open_clip.get_tokenizer(MODEL)(prompts).cuda()
     text = model.encode_text(tokens, normalize=True)
     batches = []
     for i in tqdm(range(0, len(keys), 16), desc="CoCa images"):
         images = torch.stack([transform(get_image(k)) for k in keys[i:i + 16]]).cuda()
         batches.append((model.encode_image(images, normalize=True) @ text.T).cpu().numpy())
-    return classify_cosines(np.concatenate(batches), keys)
+    return np.concatenate(batches), model.logit_scale.exp().item()
+
+
+def classify(keys, get_image):
+    prompts = [p for _, group in PAPER_CATEGORY_GROUPS for p in group]
+    prompts.extend(p for pair in ATTRIBUTES.values() for p in pair)
+    cosine, _ = coca_cosines(keys, get_image, prompts)
+    return classify_cosines(cosine, keys)
 
 
 def natural(plans):

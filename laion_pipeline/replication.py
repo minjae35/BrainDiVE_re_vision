@@ -92,8 +92,8 @@ def prepare():
     write_json(ROOT / "targets.json", plans)
 
 
-def run(subjects, seeds, targets=TARGETS, output=ROOT):
-    plans = json.loads((ROOT / "targets.json").read_text())
+def run(subjects, seeds, targets=TARGETS, output=ROOT, plan_path=ROOT / "targets.json"):
+    plans = json.loads(plan_path.read_text())
     device = torch.device("cuda:0")
     pipe = load_pipe(load_original_pipeline_class(), device)
     backbone = make_backbone(device)
