@@ -19,9 +19,29 @@ import numpy as np
 import pandas as pd
 from laion_fmri.splits import get_train_test_ids, list_splits
 from laion_pipeline.generalize import generalization_cache, generalization_dir, run
+from laion_pipeline.generalization_analysis import contrasts, score_components
 from laion_pipeline.generalization_queue import SPLITS, SUBJECTS, summarize, worker
 from laion_pipeline.preprocess import ReplicationArrays, official_image_sets
 from laion_pipeline.train import RUNS, cache_path
+
+
+class Analysis(unittest.TestCase):
+    def test_ood_gap_separates_offset_and_scale(self):
+        y = np.array([[-1.], [0.], [1.]])
+        result = score_components(2 * y + 3, y)
+        self.assertAlmostEqual(result["pearson_r2"], 1.)
+        self.assertAlmostEqual(result["offset_penalty"], 13.5)
+        self.assertAlmostEqual(result["scale_penalty"], 1.)
+        self.assertAlmostEqual(result["ols_r2"], -13.5)
+
+    def test_unit_of_contrast_is_the_participant(self):
+        frame = pd.DataFrame([dict(subject=s, family=k, pearson_r2=i + d, ols_r2=i + d)
+                              for i, s in enumerate(SUBJECTS)
+                              for k, d in (("random", 0.), ("tau", 0.), ("cluster_k5", -.25), ("ood", 0.))])
+        cluster = contrasts(frame).query("family == 'cluster_k5'")
+        np.testing.assert_allclose(cluster.delta, -.25)
+        np.testing.assert_allclose(cluster.p_exact, 2 / 32)
+        np.testing.assert_allclose(cluster.p_holm, .375)
 
 
 class OfficialSplits(unittest.TestCase):
