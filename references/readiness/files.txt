@@ -19,6 +19,7 @@ laion_pipeline/metrics.py
 laion_pipeline/opa_methods.py
 laion_pipeline/opa_repeats.py
 laion_pipeline/opa_robustness.py
+laion_pipeline/opa_threshold.py
 laion_pipeline/preprocess.py
 laion_pipeline/replication.py
 laion_pipeline/replication_eval.py
@@ -55,6 +56,11 @@ references/opa_robustness/README.md
 references/opa_robustness/results/image_ci.csv
 references/opa_robustness/results/reliability.csv
 references/opa_robustness/specification.md
+references/opa_threshold/protocol.md
+references/opa_threshold/results/clusters.csv
+references/opa_threshold/results/effects.csv
+references/opa_threshold/results/group.csv
+references/precision_mapping_audit/mask_overlap.csv
 references/readiness/CHECKLIST.md
 references/readiness/HUMAN.md
 references/readiness/LICENSE-BrainDiVE
@@ -83,4 +89,5 @@ references/submission_audit/results/contrasts.csv
 references/submission_audit/results/participants.csv
 references/submission_audit/results/table1.csv
 references/submission_audit/review-response.md
+tests/test_opa_threshold.py
 tests/test_submission_package.py
