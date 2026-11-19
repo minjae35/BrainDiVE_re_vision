@@ -1,0 +1,18 @@
+# Observed direct dependencies in braindive, Linux x86_64, Python 3.12.16.
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+matplotlib==3.11.2
+h5py==3.16.0
+nibabel==5.5.0
+scikit-image==0.26.0
+pillow==13.0.0
+tqdm==4.70.1
+torch==2.15.0
+torchvision==0.29.2
+diffusers==0.43.0
+transformers==5.23.0
+open-clip-torch==4.2.2
+huggingface-hub==2.4.0
+accelerate==1.16.0
+laion-fmri @ git+https://github.com/ViCCo-Group/LAION-fMRI.git@cf5f97404f654410db75964210cefe5fa04f9d77
