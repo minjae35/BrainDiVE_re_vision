@@ -14,8 +14,8 @@ Seven groups of ten adults would make 75 judgments each, for 5,250 total. At 30�
 
 ## Columbia review and stimulus rights
 
-If Columbia is engaged, submit through **Rascal**. HRPO or the IRB determines whether the proposed adult behavioral study is exempt. Submit investigator and team details, recruitment and consent materials, the seven questions and controls, the stimulus manifest and sample screens, exclusions, compensation, withdrawal, and the data management plan. Address platform IDs, IP address handling, payment linkage, access restrictions, retention, and cross-border processing where applicable. [HRPO FAQ](https://research.columbia.edu/frequently-asked-questions-hrpoirb) · [Protocol and consent resources](https://research.columbia.edu/irb-protocol-and-consent-form-resources)
+If we run the observer study through Columbia, we would submit the protocol in Rascal, the university's research portal. Columbia's Human Research Protection Office or IRB would determine whether the study qualifies for exemption. [HRPO FAQ](https://research.columbia.edu/frequently-asked-questions-hrpoirb) · [Protocol and consent resources](https://research.columbia.edu/irb-protocol-and-consent-form-resources)
 
-Obtain a written institutional determination for this study and permission to present the images before piloting or recruitment. Remote ratings need permissions specific to that use, beyond the original study's approval and the terms for publication thumbnails. [Stimulus terms](https://laion-fmri.hebartlab.com/terms)
+Before piloting or recruiting, we would need a written determination for this study and permission to show the LAION-fMRI natural images to remote raters. [Stimulus terms](https://laion-fmri.hebartlab.com/terms)
 
 [Full audit and supporting detail](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/readiness/HUMAN.md)
