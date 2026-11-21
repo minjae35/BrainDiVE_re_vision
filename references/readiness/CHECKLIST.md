@@ -1,6 +1,6 @@
 # Submission readiness audit · 19 November 2026
 
-We checked the draft against the original tables and archived outputs, then reviewed the rendered proof. The draft supports partial replication and partial generalization over the observed stimuli. Author sign-off and release approval are pending. The private source, DOCX, and PDF are under `references/final_report/` and require separate access.
+We checked the draft against the original tables and archived outputs. The draft supports partial replication and partial generalization over the observed stimuli. Author sign-off and release approval are pending.
 
 ## Scientific checks
 
@@ -16,11 +16,7 @@ The group inference uses participants, with exact sign-flip tests, Holm adjustme
 - Decide reviewer access separately from submission. The candidate package uses a path allowlist and passed numerical replay after extraction. Full checkpoint and raw-data replay on a separate host remains unverified. [Package and release scope](PACKAGE.md) · [Human rating and ethics](HUMAN.md)
 - At baseline `620933a`, screening 150 historical blobs found no confirmed credentials. The search covered locally reachable refs and common signatures.
 
-## Rendered proof
-
-Headless LibreOffice Writer 24.2.7 produced a 10-page proof. Pages 2–5 contain the adjudication, category and participant results, and Cluster figure. Page 7 has OPA threshold sensitivity. Page 9 has retinotopy and candidate sampling. The main plots are 1,452×704 and 1,980×902 pixels at 5.83 inches, about 249 and 339 ppi.
-
-Confirm pagination and declarations in the final author-completed Word file. The audit recorded a final report deadline of 15 February 2027. [Official template](https://docs.google.com/document/d/13Y4ogeLLi1Ih_VXSDonKNESsUk8d8hvYKGE_-_mysCw/edit) · [Submission instructions](https://re-vision-initiative.org/submission)
+The audit recorded a final report deadline of 15 February 2027. [Official template](https://docs.google.com/document/d/13Y4ogeLLi1Ih_VXSDonKNESsUk8d8hvYKGE_-_mysCw/edit) · [Submission instructions](https://re-vision-initiative.org/submission)
 
 [Split guide](https://www.re-vision-initiative.org/generalization)
 
