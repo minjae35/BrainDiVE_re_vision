@@ -1,24 +1,24 @@
-# Voxel selection audit
+# Voxel selection sensitivity audit
 
-[Protocol](protocol.md) defines the exploratory analysis. The published checkpoint support is denoted by M, the independent functional-localizer masks by I, and the repeat-reliable masks selected from each training split by S. Analyses on I ∩ M or S ∩ M use existing checkpoint columns and inherit the original support restriction. The full-fLoc Table 1 comparison changes the natural-image ranking only.
+The audit varies the voxel set for fixed readouts. Published support M intersects finite, nonzero mean GLMsingle R² with laion-general and excludes retinotopic EVC. The released R² uses sessions containing test trials. I is the independent functional-localizer mask, and S selects voxels by training-repeat reliability. Comparisons on I ∩ M and S ∩ M retain the original support restriction. The audit does not estimate bias for a model fitted and evaluated on an independent target grid. [Frozen protocol](protocol.md)
 
-| Final result | Contents |
-| --- | --- |
-| `encoder_folds.csv` | 65 runs, with original and training-reliable scores and voxel counts by ROI |
-| `encoder_participants.csv` | Equal-weight fold averages within each participant |
-| `encoder_group.csv` | Equal-weight participant averages and descriptive 95% t intervals |
-| `encoder_split_contrasts.csv` | Within-participant differences from Random |
-| `opa_group.csv` | H3 participant effects, eligibility counts, and group summaries |
-| `table1_participants.csv` | CoCa accuracy contrasts by participant, target, and ranking rule |
-| `table1_group.csv` | Participant-level summaries of the Table 1 contrasts |
+## Results
 
-`coverage.csv` and `provenance.csv` document mask coverage and the released GLMsingle inputs. `opa.csv` and `opa_stability.csv` document fold-level effects and voxel clustering. The five `sub-*_selection.npz` files contain Boolean masks on the M ∪ I grid in C order. The rows of `chosen` follow `audit.RUNS`. `model` identifies the positions represented in the frozen readouts.
+Encoder results cover 65 runs. The summaries weight folds equally within each participant and participants equally in group means. Intervals are descriptive 95% t intervals.
+
+Within I ∩ M, the Cluster−Random mean difference was −0.0845 for Pearson r² and −0.1156 for fixed-prediction R². Primary measured OOD H3 changed from +0.275 on M to +0.357 on the training-reliable voxels with the original cluster assignments. Paper-scale Table 1 mean directions held across mask variants. The full-fLoc comparison changes only natural-image ranks. The audit uses the same generated images throughout.
+
+[Encoder folds](encoder_folds.csv) · [Participants](encoder_participants.csv) · [Group means and intervals](encoder_group.csv) · [Split contrasts](encoder_split_contrasts.csv)
+
+[OPA measured H3](opa_group.csv) · [Table 1 participant contrasts](table1_participants.csv) · [Table 1 group contrasts](table1_group.csv)
+
+[Mask coverage](coverage.csv) · [GLMsingle provenance](provenance.csv) · [OPA fold effects](opa.csv) · [Cluster stability](opa_stability.csv)
+
+The five `sub-*_selection.npz` files store Boolean masks in C order on M ∪ I. Rows of `chosen` follow `audit.RUNS`. `model` marks checkpoint columns.
 
 ## Replay
 
-Run from the repository root in the existing `braindive` environment. The final replay used Python 3.12.16, `laion-fmri` 0.2.0, PyTorch 2.15.0, NumPy 2.5.5, pandas 3.1.1, and SciPy 1.18.1.
-
-The analysis uses the released LAION-fMRI volumes, metadata and stimuli, the frozen epoch-100 readouts, per-voxel Generalization evaluations and split caches, the replication targets and natural-image labels, and the Table 1 scored images index. The archived run and cache paths follow the existing pipeline configuration. OPA labels and baselines come from `references/opa_methods/results/` and `references/submission_audit/results/participants.csv`. The Table 1 baseline is `references/generation_audit/paper_scale/participants.csv`.
+From the repository root in braindive, reuse the existing LAION-fMRI releases, epoch-100 readouts, fold scores and caches, replication labels, and Table 1 scores. OPA inputs are in `references/opa_methods/results/` and `references/submission_audit/results/participants.csv`. The Table 1 reference is `references/generation_audit/paper_scale/participants.csv`. The replay used Python 3.12.16, laion-fmri 0.2.0, PyTorch 2.15.0, NumPy 2.5.5, pandas 3.1.1, and SciPy 1.18.1.
 
 ```bash
 audit_src=references/voxel_selection_audit
@@ -35,9 +35,9 @@ OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 "$audit_python" -B "$audit_work/summari
   /path/to/archived/replication.npz /path/to/archived/generated.npz
 ```
 
-To reconstruct the intermediates, use a fresh scratch directory with the three scripts copied as above. Run `"$audit_python" -B "$audit_work/audit.py" --workers 3` to calculate the masks, OPA fold statistics, and natural-image scores from the released betas. If the frozen inference archives are unavailable, run `"$audit_python" -B "$audit_work/inference.py" replication "$audit_work/replication.npz"` and the same command with `generated "$audit_work/generated.npz"`. These two commands use CUDA for inference on existing stimuli and PNGs. Use the resulting archives as the inputs to `summarize.py`.
+To rebuild masks and response summaries in a fresh scratch directory, run `"$audit_python" -B "$audit_work/audit.py" --workers 3`. To rebuild cached inference, run `"$audit_python" -B "$audit_work/inference.py" replication "$audit_work/replication.npz"` and the same command with `generated "$audit_work/generated.npz"`. Both inference commands use CUDA on existing images.
 
-The individual natural-image response scores, inference archives, raw data, model weights, and PNGs stay outside Git. The SHA-256 digests below identify the exact archived intermediates used in this audit. Check the committed files from this directory with `sha256sum -c SHA256SUMS`.
+Private replay inputs remain local. Verify committed assets from this directory with `sha256sum -c SHA256SUMS`.
 
 | Local archive | SHA-256 |
 | --- | --- |

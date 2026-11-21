@@ -1,6 +1,6 @@
-# Prospective BrainDiVE Table 1 comparison
+# BrainDiVE Table 1 at paper scale
 
-Effects are differences in five-way CoCa target accuracy in percentage points. Positive values favor the first condition. The guiding readouts and 5,353-image natural pool were fixed before generation.
+The primary comparison is top 100/1,000 generated images (γ=130) versus top 54/5,353 natural images. Generated ranks use guiding-encoder predictions, with ties broken by seed. Natural ranks use measured betas, with ties broken by archived lexical image order. The secondary contrasts compare the top 10 of the same 100 seeds at γ=130 and γ=100, and compare the top 100 of 1,000 with the top 10 of the nested first 100 at γ=130. Effects are percentage-point differences in five-way CoCa accuracy, averaged equally across participants.
 
 | Contrast | Target | Mean | 95% participant t interval | Positive / 5 | Exact p | Holm p |
 |---|---|---:|---:|---:|---:|---:|
@@ -17,8 +17,6 @@ Effects are differences in five-way CoCa target accuracy in percentage points. P
 | pool_at_130 | body | +2.40 | [-22.07, +26.87] | 3 | 0.8125 | 1.0000 |
 | pool_at_130 | text | +1.00 | [-13.64, +15.64] | 3 | 0.9375 | 1.0000 |
 
-The primary comparison uses the top 100/1,000 γ=130 images and the top 54/5,353 natural images. The secondary contrasts compare γ=130 with γ=100 at N=100 and compare N=1,000 with the nested first 100 seeds at γ=130.
+Scene and face show the largest positive means. Text is negative and body has a small positive mean with a CI spanning zero. No contrast is Holm-significant. With five participants, the exact two-sided p floor is .0625 and cannot meet .05. Pointwise t intervals use a separate reference distribution. Group tests do not establish within-person significance. Different source and ranking mechanisms preclude an unqualified label shuffle. Human judgments and fMRI responses to generated stimuli were unmeasured. [Frozen protocol](../protocol.md) · [Statistics guide](https://www.re-vision-initiative.org/statistics)
 
-All participant effects and denominators are in participants.csv and tail_counts.csv. Conditional seed intervals and finite-pool variation are in seed_uncertainty.csv and disjoint_blocks.csv. sensitivity.csv separately reports other-encoder reranking and held-out natural retrieval.
-
-With five participants, the minimum two-sided exact sign-flip p is .0625, so no four-category Holm family can meet .05. Pointwise t intervals use a different reference distribution. The group tests do not establish within-person significance. A label shuffle would require exchangeability despite differences in source and ranking. CoCa accuracy addresses automated classification. Human judgments and fMRI responses to generated stimuli were unmeasured. [Official statistics guide](https://www.re-vision-initiative.org/statistics)
+[Participant scores](participants.csv) · [Denominators](tail_counts.csv) · [Seed uncertainty](seed_uncertainty.csv) · [Disjoint blocks](disjoint_blocks.csv) · [Independent reranking and held-out retrieval](sensitivity.csv)
