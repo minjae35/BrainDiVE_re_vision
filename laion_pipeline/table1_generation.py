@@ -18,17 +18,18 @@ from huggingface_hub import constants
 from PIL import Image
 from tqdm import tqdm
 
+from laion_pipeline.dataset import ORIGINAL_CODE
 from laion_pipeline.guidance import attach_grad_probe, generate, load_original_pipeline_class, load_pipe
 from laion_pipeline.guidance import make_brain_tweak, save_image
 from laion_pipeline.guidance_seeds import initial_latents, latent_sha256
 from laion_pipeline.replication import CATEGORIES, EXTENSION, ROOT, SUBJECTS, write_json
 from laion_pipeline.sub03_score import checkpoint_file, load_readout
 from laion_pipeline.train import make_backbone
+from laion_pipeline.table1_provenance import PROTOCOL_SHA256, expected_identity, verify_sources
 
-PROJECT = ROOT.parents[1]
+PROJECT = Path(__file__).resolve().parents[1]
 AUDIT = PROJECT / "references/generation_audit"
 OUT = ROOT.parent / "table1_20750"
-PROTOCOL = "81613d2b02d1ccedd9c7683a471438d4f1e312ba"
 NOISE = "a4c99afc5841a99b8e5615202f50c41d82fc8647b04a953655d2c033c82331bb"
 ARCHIVE = "3380bb72110e2bd1523323e5822dc9cbf1ba5b750e155de8d47e8e7dfc52453c"
 
@@ -49,7 +50,8 @@ def sha(path):
 
 def check_record(record, identity):
     fixed = dict(steps=50, cfg_scale=0, sag_scale=.75, prompt="", passed=True, **identity)
-    if any(record.get(k) != v for k, v in fixed.items()):
+    if (any(record.get(k) != v for k, v in fixed.items()) or
+            (record.keys() - identity.keys()) & {"protocol_commit", "protocol_sha256", "worker_sha256"}):
         raise ValueError(f"record identity or settings mismatch: {identity}")
     trace = record["trace"]
     if [r["index"] for r in trace] != list(range(50)) or not all(
@@ -69,6 +71,7 @@ def check_png(path):
 def preflight():
     if sys.prefix != "/venv/braindive" or not constants.HF_HUB_OFFLINE:
         raise RuntimeError("use the braindive interpreter with HF_HUB_OFFLINE=1")
+    verify_sources(PROJECT, ORIGINAL_CODE)
     for line in (PROJECT / "references/readiness/requirements-analysis.txt").read_text().splitlines():
         if "==" in line:
             pkg, pinned = line.split("==")
@@ -76,14 +79,6 @@ def preflight():
                 raise RuntimeError(f"{pkg} differs from {pinned}")
     if version("timm") != "1.0.31":
         raise RuntimeError("timm version changed")
-    subprocess.run(["git", "diff", "--exit-code", PROTOCOL, "--", "references/generation_audit/protocol.md",
-                    "references/generation_audit/frozen_inputs.sha256", "references/readiness/requirements-analysis.txt",
-                    *[f"laion_pipeline/{p}.py" for p in ("dataset", "masks", "replication", "guidance",
-                      "guidance_seeds", "train", "sub03_score", "replication_eval", "replication_report",
-                      "ffa_union", "ffa_ofa_eval")]],
-                   cwd=PROJECT, check=True)
-    subprocess.run(["git", "diff", "--exit-code", "1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37", "--",
-                    "brain_guide_pipeline.py", "encoder_model_vit.py"], cwd=PROJECT.parent / "BrainDiVE_original", check=True)
     hub = Path(constants.HF_HUB_CACHE)
     for manifest, directory in (("frozen_inputs.sha256", PROJECT), ("model_inputs.sha256", hub)):
         subprocess.run(["sha256sum", "--quiet", "--strict", "-c", AUDIT / manifest], cwd=directory, check=True)
@@ -108,7 +103,7 @@ def preflight():
                 check_record(json.loads(record.read_text()), dict(subject=name, target=target, seed=seed,
                              clip_guidance_scale=100, latent_sha256=noise[seed]))
                 for path in (png, record):
-                    archive.update(path.relative_to(PROJECT).as_posix().encode() + b"\x00" + bytes.fromhex(sha(path)))
+                    archive.update(path.relative_to(ROOT.parents[1]).as_posix().encode() + b"\x00" + bytes.fromhex(sha(path)))
     if archive.hexdigest() != ARCHIVE:
         raise ValueError("archived PNG or record changed")
     return plans, noise
@@ -120,6 +115,7 @@ def run_candidate(folder, identity, sample, log):
     completed = []
     for attempt in folder.glob("attempt-*"):
         started = attempt / "started.json"
+        attempt_id = identity
         if started.exists():
             try:
                 previous = json.loads(started.read_text())
@@ -127,28 +123,32 @@ def run_candidate(folder, identity, sample, log):
                 if set(attempt.iterdir()) == {started}:
                     continue
                 raise
-            if previous != identity:
+            attempt_id = expected_identity(previous, identity)
+            if previous != attempt_id:
                 raise ValueError(f"attempt identity changed: {attempt}")
         record_path = attempt / "record.json"
         pending = attempt / "record.pending"
+        if (record_path.exists() or pending.exists()) and not started.exists():
+            raise ValueError(f"missing attempt identity: {attempt}")
         if pending.exists() and not record_path.exists() and not (attempt / "failure.txt").exists():
             try:
                 record = json.loads(pending.read_text())
             except json.JSONDecodeError:
                 continue  # A terminated writer left a partial record.
-            check_record(record, identity)
+            check_record(record, attempt_id)
             if sha(attempt / "image.png") != record["png_sha256"]:
                 raise ValueError(f"damaged staged image: {attempt}")
             check_png(attempt / "image.png")
             os.link(pending, record_path)
         if record_path.exists():
-            completed.append(record_path)
+            completed.append((record_path, attempt_id))
     if completed:
         if len(completed) != 1:
             raise RuntimeError(f"duplicate completion: {folder}")
-        record = json.loads(completed[0].read_text())
-        check_record(record, identity)
-        png = completed[0].with_name("image.png")
+        path, attempt_id = completed[0]
+        record = json.loads(path.read_text())
+        check_record(record, attempt_id)
+        png = path.with_name("image.png")
         if sha(png) != record["png_sha256"]:
             raise ValueError(f"damaged completed image: {png}")
         check_png(png)
@@ -199,7 +199,7 @@ def worker_run(worker, plans, noise):
                 if digest != noise[seed]:
                     raise ValueError(f"mismatched initial noise: {seed}")
                 identity = dict(subject=subject, target=target, seed=seed, clip_guidance_scale=strength,
-                                latent_sha256=digest, protocol_commit=PROTOCOL, worker_sha256=source,
+                                latent_sha256=digest, protocol_sha256=PROTOCOL_SHA256, worker_sha256=source,
                                 checkpoint_sha256=plan["checkpoint_sha256"])
                 folder = OUT / f"gamma{strength}" / subject / target / f"{seed:04d}"
                 run_candidate(folder, identity, lambda: generate(pipe, log, 50, strength, seed, device,

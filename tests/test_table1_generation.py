@@ -1,4 +1,5 @@
 import json
+import shutil
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,7 +7,8 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from laion_pipeline.replication import CATEGORIES, SUBJECTS
-from laion_pipeline.table1_generation import grid, run_candidate
+from laion_pipeline.table1_generation import ORIGINAL_CODE, PROJECT, grid, run_candidate
+from laion_pipeline.table1_provenance import ARCHIVED_PROTOCOL, ARCHIVED_WORKER, PROTOCOL_SHA256, verify_sources
 
 
 class Table1Generation(unittest.TestCase):
@@ -62,3 +64,51 @@ class Table1Generation(unittest.TestCase):
         run_candidate(self.folder, self.identity, self.sample, {})
         self.assertEqual((old / "record.pending").read_bytes(), b"{")
         self.assertEqual(len(list(self.folder.glob("*/record.json"))), 1)
+
+    def test_archived_attempt_replays_without_relabeling(self):
+        old = dict(self.identity, protocol_commit=ARCHIVED_PROTOCOL, worker_sha256=ARCHIVED_WORKER)
+        new = dict(self.identity, protocol_sha256=PROTOCOL_SHA256, worker_sha256="current worker")
+        run_candidate(self.folder, old, self.sample, {})
+        record, = self.folder.glob("*/record.json")
+        contents = record.read_bytes()
+        record.unlink()
+        run_candidate(self.folder, new, self.fail, {})
+        self.assertEqual(record.read_bytes(), contents)
+        run_candidate(self.folder, new, self.fail, {})
+        for changes in (dict(worker_sha256="unknown"), dict(protocol_commit="unknown"),
+                        dict(protocol_sha256=PROTOCOL_SHA256), dict(seed=5)):
+            record.with_name("started.json").write_text(json.dumps({**old, **changes}))
+            with self.assertRaisesRegex(ValueError, "identity changed"):
+                run_candidate(self.folder, new, self.fail, {})
+        record.with_name("started.json").write_text(json.dumps(new))
+        with self.assertRaisesRegex(ValueError, "settings mismatch"):
+            run_candidate(self.folder, new, self.fail, {})
+
+    def test_retry_records_actual_worker(self):
+        old = dict(self.identity, protocol_commit=ARCHIVED_PROTOCOL, worker_sha256=ARCHIVED_WORKER)
+        new = dict(self.identity, protocol_sha256=PROTOCOL_SHA256, worker_sha256="current worker")
+        with self.assertRaises(ValueError):
+            run_candidate(self.folder, old, lambda: self.sample(False), {})
+        run_candidate(self.folder, new, self.sample, {})
+        record, = self.folder.glob("*/record.json")
+        self.assertEqual(json.loads(record.with_name("started.json").read_text()), new)
+        run_candidate(self.folder, new, self.fail, {})
+        self.assertTrue(next(self.folder.glob("*/failure.txt")).is_file())
+
+    def test_source_pins_without_git(self):
+        roots = {"project": PROJECT, "original": ORIGINAL_CODE}
+        manifest = Path("references/generation_audit/source_inputs.sha256")
+        for path in [f"project/{manifest}", *(line.split()[1] for line in (PROJECT / manifest).read_text().splitlines())]:
+            root, name = path.split("/", 1)
+            dest = self.folder / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(roots[root] / name, dest)
+        project, original = self.folder / "project", self.folder / "original"
+        verify_sources(project, original)
+        for path in [original / "encoder_model_vit.py", project / "laion_pipeline/table1_generation.py",
+                     project / "references/generation_audit/protocol.md", project / manifest]:
+            frozen = path.read_bytes()
+            path.write_bytes(frozen + b" ")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                verify_sources(project, original)
+            path.write_bytes(frozen)

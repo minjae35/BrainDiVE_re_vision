@@ -22,6 +22,7 @@ SCORES = gen.OUT / "scored.csv.gz"
 
 
 def verified_pool(plans, noise):
+    gen.verify_sources(gen.PROJECT, gen.ORIGINAL_CODE)
     source = gen.sha(Path(gen.__file__))
     rows = []
     for worker in (0, 1):
@@ -32,10 +33,14 @@ def verified_pool(plans, noise):
                 if len(records) != 1:
                     raise ValueError(f"{folder}: expected one completed attempt, found {len(records)}")
                 record = json.loads(records[0].read_text())
-                gen.check_record(record, dict(subject=subject, target=target, seed=seed,
-                                 clip_guidance_scale=gamma, protocol_commit=gen.PROTOCOL,
-                                 checkpoint_sha256=plans[subject]["checkpoint_sha256"],
-                                 worker_sha256=source, latent_sha256=noise[seed]))
+                started = json.loads(records[0].with_name("started.json").read_text())
+                identity = dict(subject=subject, target=target, seed=seed, clip_guidance_scale=gamma,
+                                checkpoint_sha256=plans[subject]["checkpoint_sha256"], latent_sha256=noise[seed],
+                                protocol_sha256=gen.PROTOCOL_SHA256, worker_sha256=source)
+                expected = gen.expected_identity(started, identity)
+                if started != expected:
+                    raise ValueError(f"attempt identity changed: {folder}")
+                gen.check_record(record, expected)
                 png = records[0].with_name("image.png")
                 if gen.sha(png) != record["png_sha256"]:
                     raise ValueError(f"damaged image: {png}")

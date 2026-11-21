@@ -2,13 +2,9 @@
 
 import argparse
 import json
-import subprocess
 from unittest.mock import patch
 
 from laion_pipeline import table1_generation as run
-
-PREFLIGHT = "1ff0f0106f86"
-
 
 def first_job(worker):
     subject, target, strength, seeds = next(run.grid(worker))
@@ -24,8 +20,6 @@ def fingerprint(folder):
 
 
 def main(worker, replay):
-    subprocess.run(["git", "diff", "--exit-code", PREFLIGHT, "--", "laion_pipeline/table1_generation.py",
-                    "references/generation_audit/model_inputs.sha256"], cwd=run.PROJECT, check=True)
     job = first_job(worker)
     subject, target, strength, seeds = job
     folder = run.OUT / f"gamma{strength}" / subject / target / f"{seeds[0]:04d}"
