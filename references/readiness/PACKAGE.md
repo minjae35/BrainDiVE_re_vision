@@ -1,6 +1,6 @@
 # Reviewer package and release decision
 
-**Status.** Private, local release candidate. The allowlist is a proposed distributable source snapshot for author review. Preserve the private repository and its history. An offline handoff or access-controlled reviewer copy requires the authors' release decision. The main entry point for an extracted package is this file.
+This file is the entry point for the private, local reviewer package. The allowlist defines a proposed source snapshot for author review. An offline handoff or access-controlled copy requires author approval. Preserve the private repository and its history.
 
 ### Quick numerical replay
 
@@ -11,7 +11,7 @@ sha256sum -c SHA256SUMS
 /venv/braindive/bin/python -IB references/readiness/replay.py
 ```
 
-On another machine, install the three observed versions into the reviewer’s chosen Python 3.12 environment with `python -m pip install -r references/readiness/requirements-replay.txt`, then substitute that interpreter in the replay command. No network, GPU, data account, sibling repository, original image pixels or project cache is needed by this replay. It sorts per-image scores, reconstructs the primary ranking fractions, checks the 20 transfer pairs, derives H3 cue counts from image-level caption mention counts, checks measured fold differences and unavailable cells, and reconstructs the fixed OOD contrast, participant intervals and exact/Holm p-values. The results do not regenerate neural fits, diffusion samples or CoCa scores. This audit was tested from a newly extracted directory using the installed braindive environment. A fresh dependency installation on another platform has not been validated.
+On another machine, install the three recorded versions in a Python 3.12 environment with `python -m pip install -r references/readiness/requirements-replay.txt` and substitute that interpreter above. Replay runs without network access, GPU, data account, sibling repository, image pixels, or project cache. It sorts per-image scores, reconstructs the ranking fractions, checks the 20 transfer pairs, derives H3 cue counts from caption mention counts, checks measured fold effects and missing cells, and reproduces the fixed OOD contrast, participant intervals, and exact/Holm p-values. Replay recomputes statistics from archived scores. Fitting, diffusion sampling, and CoCa inference are outside this replay. We tested it from a fresh extraction in braindive. Dependency installation on another platform remains unverified.
 
 ### What is in the candidate
 
@@ -30,7 +30,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /venv/braindive/bin/python -Bm laion_pi
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /venv/braindive/bin/python -Bm laion_pipeline.cluster_review references/final_report/reviewer_results
 ```
 
-First command needs existing ranked natural/generated tables, ROI and beta caches, and the official caption release. Second needs epoch-100 checkpoints, cache/configuration records, frozen target manifest and stimulus metadata. Third needs original session GLMsingle bundles, fold caches, frozen per-fold masks, full local test-name/caption indices and caption release. Existing research source uses fixed paths to earlier outputs. Numeric-only replay is the verified standalone route. For full new-site reproduction the authors should document acquisition and reconstruction of these host-only prerequisites and validate under a separate authorized account. The upstream packages and model cards retain their own terms. [Dataset access](https://laion-fmri.hebartlab.com/laion_fmri_package/access.html) · [Download paths](https://laion-fmri.hebartlab.com/laion_fmri_package/download.html)
+The semantic audit needs ranked natural/generated tables, ROI and beta caches, and the official captions. The fold-local OPA analysis needs epoch-100 checkpoints, cache and configuration records, the frozen target manifest, and stimulus metadata. The Cluster review needs the session GLMsingle bundles, fold caches, frozen fold masks, full local test-name and caption indices, and the caption release. These commands use fixed paths to earlier outputs. Numerical replay is the verified standalone route. Full reconstruction at a new site requires documentation and verification of host-only inputs under a separate authorized account. Upstream packages and model cards retain their terms. [Dataset access](https://laion-fmri.hebartlab.com/laion_fmri_package/access.html) · [Download paths](https://laion-fmri.hebartlab.com/laion_fmri_package/download.html)
 
 ### Release review
 

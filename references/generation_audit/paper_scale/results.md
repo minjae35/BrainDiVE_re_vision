@@ -1,6 +1,6 @@
 # Prospective BrainDiVE Table 1 comparison
 
-Differences are percentage points in CoCa five-way target classification accuracy. Positive values favor the first condition. The 5,353-image natural pool and guiding readouts were frozen before generation.
+Effects are differences in five-way CoCa target accuracy in percentage points. Positive values favor the first condition. The guiding readouts and 5,353-image natural pool were fixed before generation.
 
 | Contrast | Target | Mean | 95% participant t interval | Positive / 5 | Exact p | Holm p |
 |---|---|---:|---:|---:|---:|---:|
@@ -17,8 +17,8 @@ Differences are percentage points in CoCa five-way target classification accurac
 | pool_at_130 | body | +2.40 | [-22.07, +26.87] | 3 | 0.8125 | 1.0000 |
 | pool_at_130 | text | +1.00 | [-13.64, +15.64] | 3 | 0.9375 | 1.0000 |
 
-Paper scale compares 100/1,000 generated at γ=130 with 54/5,353 natural images. Guidance compares γ=130 with γ=100 at N=100. Pool size compares N=1,000 with the nested first 100 seeds at γ=130. The latter two families are secondary.
+The primary comparison uses the top 100/1,000 γ=130 images and the top 54/5,353 natural images. The secondary contrasts compare γ=130 with γ=100 at N=100 and compare N=1,000 with the nested first 100 seeds at γ=130.
 
 All participant effects and denominators are in participants.csv and tail_counts.csv. Conditional seed intervals and finite-pool variation are in seed_uncertainty.csv and disjoint_blocks.csv. sensitivity.csv separately reports other-encoder reranking and held-out natural retrieval.
 
-With five people the minimum two-sided exact sign-flip p is .0625. No four-category Holm family can meet .05. Pointwise t intervals use a different reference distribution. The group tests provide no within-person significance claim. Generated and retrieved images have different source and ranking mechanisms, precluding an unqualified label shuffle. CoCa outcomes do not measure human judgments or fMRI responses to generated stimuli. [Official statistics guide](https://www.re-vision-initiative.org/statistics)
+With five participants, the minimum two-sided exact sign-flip p is .0625, so no four-category Holm family can meet .05. Pointwise t intervals use a different reference distribution. The group tests do not establish within-person significance. A label shuffle would require exchangeability despite differences in source and ranking. CoCa accuracy addresses automated classification. Human judgments and fMRI responses to generated stimuli were unmeasured. [Official statistics guide](https://www.re-vision-initiative.org/statistics)

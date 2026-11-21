@@ -1,100 +1,100 @@
-# 분할이 바뀔 때 FFA·OFA·OPA의 fMRI 반응 예측력
+# Prediction of fMRI responses in FFA, OFA, and OPA across data splits
 
-공식 60개 분할에서 시험 이미지에 대한 encoder 예측과 측정 fMRI beta를 비교했다. Random에서 Cluster로 바꾸면 세 ROI의 두 점수가 모두 낮아졌다. FFA의 절대 하락폭이 OPA보다 컸던 참가자는 두 지표 모두 5/5명이었다. OOD에서는 OPA의 Pearson r²가 오히려 Random보다 높아졌고, 동시에 평균 반응 수준의 오차는 두 얼굴 ROI보다 컸다. 이 결과들은 개인 내 변화에 관한 관찰이며, 참가자 5명의 양측 정확 검정에서 Holm 보정 후 유의한 ROI 차이는 없었다.
+Across the 60 official splits, we compared predicted and measured fMRI betas on test images. Both scores fell from Random to Cluster in FFA, OFA, and OPA. FFA declined more than OPA in 5/5 participants for both metrics. Under OOD, OPA had higher Pearson r² than under Random and greater mean response error than either face ROI. These are within-participant patterns. No ROI difference was significant after Holm correction of the two-sided exact tests with 5 participants.
 
-## 평가 단위와 검증
+## Evaluation units and verification
 
-Sub-01·03·05·06·07의 고정 epoch-100 checkpoint 60개에서 출력 차원, 저장된 두 voxel 점수 벡터, 기존 분할별 평균을 대조했다. 공식 이미지 ID와 캐시의 ID 및 장수가 일치했고 각 분할의 학습·시험 교집합은 비어 있었다. 기존 파이프라인은 학습 trial로 세션별 beta를 정규화하고 같은 이미지의 반복을 평균한다. Random 시험은 fold당 1,166–1,167장, Tau는 1,167장, Cluster는 602–1,535장이다. OOD는 일반 자극 5,833장으로 학습하고 다섯 명에게 공통인 별도 371장을 평가한다. [기존 전체 분석과 분할 설계](../README.md) · [분할별 검증값과 ROI 점수](folds.csv)
+We verified the output dimensions, the two stored voxel-wise score vectors, and the previously reported split means for the 60 fixed epoch-100 checkpoints from Sub-01, Sub-03, Sub-05, Sub-06, and Sub-07. Official image IDs and counts matched the caches, and the training and test sets were disjoint within each split. The existing pipeline normalizes betas by session using training trials and averages repetitions of each image. The Random test sets contain 1,166–1,167 images per fold, Tau contains 1,167 images, and Cluster contains 602–1,535 images per fold. OOD uses 5,833 standard stimuli for training and a separate set of 371 shared images for evaluation in all five participants. [Overall analysis and split design](../README.md) · [Split-level checks and ROI scores](folds.csv)
 
-참가자별 rsquare 뇌 마스크의 voxel 축에서 laiongeneral에 속하고 EVC에 속하지 않는 열을 원래 순서대로 취해 encoder 출력과 정렬했다. FFA는 FFA1∪FFA2, OFA는 OFA parcel에 faceVsOthers z>2를 각각 적용했고 OPA는 OPA parcel에 place z>2를 적용했다. 얼굴·장소·신체·글자 범주 mask는 해당 parcel 합집합과 독립 localizer z>2의 교집합이다. 기존 생성에 쓰인 열 번호와 대조했고, OPA는 고정된 두 군집의 합집합, 각 열의 native RAS 좌표, manifest SHA-256을 확인했다. 아래 parcel 보조 분석은 추가 z 문턱 없이 같은 encoder 축을 사용한다. [고정된 Replication 정의](../../replication-protocol.md) · [개인별 voxel 수](sizes.csv)
+For each participant, we retained the original order of voxel columns in the rsquare brain mask and selected those inside laiongeneral and outside EVC to align them with the encoder outputs. We applied faceVsOthers z>2 to FFA (FFA1 ∪ FFA2) and to the OFA parcel, and the place contrast z>2 to the OPA parcel. The face, scene, body, and text category masks intersect the union of the relevant parcels with the corresponding independent localizer map thresholded at z>2. We verified the column indices against those used for generation. For OPA, we also verified the union of the two fixed clusters, the native RAS coordinates of each column, and the manifest SHA-256. The supplementary parcel analyses below use the same encoder axis without an additional z threshold. [Frozen replication definitions](../../replication-protocol.md) · [Voxel counts by participant](sizes.csv)
 
-각 voxel에서 시험 이미지에 걸친 Pearson 상관의 제곱(r²)과 고정 예측의 1−SSE/SST(OLS R²)를 계산한 기존 점수를 ROI 안에서 평균했다. 시험 데이터 재적합은 없다. Random·Cluster는 참가자 내 다섯 fold를 동일 가중하고, 마지막에 다섯 참가자를 동일 가중했다. 따라서 큰 ROI, 큰 fold, voxel 수가 많은 참가자가 집단 평균에서 더 큰 비중을 차지하지 않는다. OOD 오차 분해에 필요한 예측만 기존 checkpoint로 다시 계산했다. 재추론한 두 voxel 벡터가 참가자별 저장본과 일치했고(절대·상대 허용오차 각각 0.00002), 전체 higher-visual 평균과 OOD 분해도 기존 보고값과 일치했다. [참가자별 점수](participants.csv) · [집단 평균](group.csv)
+We averaged two voxel-wise scores within each ROI: Pearson r² across test images and fixed-prediction OLS R² (1−SSE/SST). Test data were evaluated without refitting. For Random and Cluster, we weighted the five folds equally within each participant before weighting the five participants equally. Larger ROIs, folds, and participant voxel counts therefore carry no extra weight in the group mean. We recomputed only the test predictions needed for OOD error decomposition. Both voxel-wise vectors matched the stored results for every participant (absolute and relative tolerances of 0.00002 each), as did the overall higher-visual means and the OOD decomposition. [Participant-level scores](participants.csv) · [Group means](group.csv)
 
-## 분할별 예측 성능
+## Predictive performance by split
 
-**표 1.** 각 셀은 Pearson r² / OLS R²의 5명 평균이다. 같은 이름의 ROI라도 주 분석과 추가 z 문턱 없는 parcel은 voxel 집합이 다르다.
+**Table 1.** Each cell gives the mean Pearson r² / OLS R² across 5 participants. The primary analysis and the supplementary parcel analysis without an additional z threshold can include different voxels for the same named ROI.
 
-| ROI | voxel 수 범위 | Random | Tau | Cluster | OOD |
+| ROI | Voxel count range | Random | Tau | Cluster | OOD |
 |---|---:|---:|---:|---:|---:|
 | FFA | 275–349 | 0.2905 / 0.2865 | 0.2971 / 0.2926 | 0.1831 / 0.1335 | 0.2186 / 0.1969 |
 | OFA | 129–411 | 0.2591 / 0.2543 | 0.2572 / 0.2524 | 0.1829 / 0.1431 | 0.2008 / 0.1798 |
 | OPA | 475–929 | 0.1913 / 0.1873 | 0.1895 / 0.1841 | 0.1298 / 0.1057 | 0.2364 / 0.2015 |
-| 얼굴 | 422–791 | 0.2798 / 0.2755 | 0.2830 / 0.2785 | 0.1821 / 0.1348 | 0.2115 / 0.1898 |
-| 장소 | 872–1,626 | 0.2180 / 0.2138 | 0.2133 / 0.2085 | 0.1446 / 0.1161 | 0.2667 / 0.2288 |
-| 신체 | 1,120–1,756 | 0.2886 / 0.2835 | 0.2886 / 0.2824 | 0.1898 / 0.1465 | 0.2269 / 0.1876 |
-| 글자 | 183–499 | 0.1709 / 0.1658 | 0.1680 / 0.1625 | 0.1090 / 0.0859 | 0.1058 / 0.0379 |
-| Higher-visual 전체 | 7,807–9,248 | 0.1762 / 0.1704 | 0.1739 / 0.1674 | 0.1165 / 0.0893 | 0.1740 / 0.1317 |
+| Face | 422–791 | 0.2798 / 0.2755 | 0.2830 / 0.2785 | 0.1821 / 0.1348 | 0.2115 / 0.1898 |
+| Scene | 872–1,626 | 0.2180 / 0.2138 | 0.2133 / 0.2085 | 0.1446 / 0.1161 | 0.2667 / 0.2288 |
+| Body | 1,120–1,756 | 0.2886 / 0.2835 | 0.2886 / 0.2824 | 0.1898 / 0.1465 | 0.2269 / 0.1876 |
+| Text | 183–499 | 0.1709 / 0.1658 | 0.1680 / 0.1625 | 0.1090 / 0.0859 | 0.1058 / 0.0379 |
+| All higher-visual voxels | 7,807–9,248 | 0.1762 / 0.1704 | 0.1739 / 0.1674 | 0.1165 / 0.0893 | 0.1740 / 0.1317 |
 
-추가로 FFA1·FFA2·OFA·OPA·PPA·EBA·FBA·VWFA1·VWFA2 parcel의 네 분할 값을 제공한다. 예를 들어 OOD에서 PPA의 두 점수는 0.2715 / 0.2348, VWFA2는 0.0869 / 0.0089였다. VWFA2는 개인에 따라 10–149 voxel이라 특히 조심스럽게 해석해야 한다. MPA는 5명 모두 encoder 안에 0 voxel이었다. Food는 검증된 독립 localizer가 없다. [모든 ROI 비교표](group.csv)
+Scores for all four splits are also provided for the FFA1, FFA2, OFA, OPA, PPA, EBA, FBA, VWFA1, and VWFA2 parcels. For example, the two scores under OOD were 0.2715 / 0.2348 in PPA and 0.0869 / 0.0089 in VWFA2. VWFA2 estimates warrant particular caution because the ROI contained 10–149 voxels per participant. For all 5 participants, MPA contributed 0 voxels to the encoder. Food lacked a validated independent localizer. [Comparison across all ROIs](group.csv)
 
-![세 주 ROI의 두 예측 점수, 개인별 Cluster 하락 및 OOD 평균 오차](roi_generalization.png)
+![Both predictive scores in the three primary ROIs, individual Cluster declines, and OOD mean response errors](roi_generalization.png)
 
-**그림 1.** 위 두 패널은 분할별 5명 평균이다. 아래 왼쪽은 참가자 내 Cluster−Random, 오른쪽은 OOD의 voxel별 표준화 평균 오차 제곱이다. 아래 패널에서 원은 한 참가자, 마름모는 5명 평균이다. [벡터 PDF](roi_generalization.pdf)
+**Figure 1.** The upper panels show means across 5 participants by split. The lower left panel shows within-participant Cluster−Random differences. The lower right panel shows squared standardized voxel-wise mean errors under OOD. In the lower panels, circles represent individual participants and diamonds represent the mean across 5 participants. [Vector PDF](roi_generalization.pdf)
 
-![범주 마스크 및 개별 parcel의 분할별 점수](all_rois.png)
+![Scores by split for category masks and individual parcels](all_rois.png)
 
-**그림 2.** 세 주 ROI, 범주 합집합, 추가 z 문턱 없는 parcel, OPA 하위영역의 참가자 평균이다. 두 패널은 같은 색상 척도를 쓴다. 대시는 군집 정의에 사용한 이미지와 시험 이미지의 중복으로 제외한 조건이다. [벡터 PDF](all_rois.pdf)
+**Figure 2.** Participant means for the three primary ROIs, category unions, parcels without an additional z threshold, and OPA subregions. Both panels use the same color scale. Dashes indicate conditions excluded because the images used to define the clusters overlapped with the test images. [Vector PDF](all_rois.pdf)
 
-## Cluster 하락폭과 ROI 순위
+## Declines under Cluster and ROI rankings
 
-**표 2.** Cluster−Random의 대응 평균 차이와 개별 95% t 신뢰구간(df=4). 세 ROI의 두 지표 모두 다섯 참가자에서 음수였다.
+**Table 2.** Mean paired differences for Cluster−Random and pointwise 95% t confidence intervals (df=4). Differences were negative in all five participants for both metrics in all three ROIs.
 
-| ROI | Pearson r² 변화 [95% CI] | OLS R² 변화 [95% CI] |
+| ROI | Change in Pearson r² [95% CI] | Change in OLS R² [95% CI] |
 |---|---:|---:|
 | FFA | −0.1074 [−0.1256, −0.0892] | −0.1529 [−0.1794, −0.1265] |
 | OFA | −0.0762 [−0.1016, −0.0508] | −0.1112 [−0.1532, −0.0692] |
 | OPA | −0.0615 [−0.0704, −0.0526] | −0.0815 [−0.0943, −0.0687] |
 
-같은 참가자 안에서 FFA의 변화량에서 OPA의 변화량을 빼면 Pearson r² −0.0459 [−0.0632, −0.0286], OLS R² −0.0714 [−0.0943, −0.0485]였다. 두 차이의 방향이 각각 5/5명에서 같았고 두 지표 모두 정확 p=0.0625, Holm p=0.375였다. ROI의 출발점도 달랐다. FFA는 Random에서 OPA보다 높은 점수에서 시작했다. 개인별 Random 점수 대비 하락률을 평균해도 FFA가 가장 컸다(Pearson r² 기준 FFA 36.9%, OFA 29.6%, OPA 32.1%. OLS R² 기준 53.3%, 43.7%, 43.5%). 앞선 전체 분석에서 Cluster는 최근접 학습 이미지의 특징 유사도와 시험 반응 분산이 모두 낮았다. 특정 얼굴 특징의 부재가 FFA 하락을 일으켰는지는 현재 대비로 식별할 수 없다.
+Subtracting the OPA change from the FFA change within each participant yielded mean differences of −0.0459 [−0.0632, −0.0286] for Pearson r² and −0.0714 [−0.0943, −0.0485] for OLS R². Each contrast had the same direction in 5/5 participants, with exact p=0.0625 and Holm p=0.375 for both metrics. The ROIs also differed at baseline, with higher Random scores in FFA than in OPA. FFA also showed the largest mean proportional decline relative to each participant's Random score. For Pearson r², the declines were 36.9% for FFA, 29.6% for OFA, and 32.1% for OPA. For OLS R², the corresponding declines were 53.3%, 43.7%, and 43.5%. The earlier whole-voxel analysis found lower nearest-training-image feature similarity and lower test response variance for Cluster. The present contrast does not determine whether the absence of particular facial features caused the decline in FFA.
 
-참가자별 세 ROI의 전체 순서가 자기 Random 순서와 같은 사람은 Pearson r²에서 Tau 5/5, Cluster 4/5, OOD 1/5였고, OLS R²에서는 각각 5/5, 3/5, 2/5였다. Cluster 평균에서는 FFA와 OFA의 Pearson r² 차이가 0.0002에 불과했고 OLS R²는 OFA가 더 컸다. OOD 평균에서는 두 지표 모두 OPA가 가장 높았으나 개인별 OPA 1위는 각각 3/5였다. 분할별 고정 순위를 뒷받침하지 않는다. [개인별 점수](participants.csv) · [모든 ROI 간 대응 대비](contrasts.csv)
+The order of the three ROIs matched each participant's Random ranking in 5/5 for Tau, 4/5 for Cluster, and 1/5 for OOD using Pearson r². For OLS R² the counts were 5/5, 3/5, and 2/5. Under Cluster, the mean Pearson r² differed by 0.0002 between FFA and OFA, and OFA had higher OLS R². OPA had the highest group mean on both OOD metrics but ranked 1st in only 3/5 participants for each. Rankings varied across splits. [Individual scores](participants.csv) · [All paired ROI contrasts](contrasts.csv)
 
-## OOD 평균 반응 오차
+## OOD mean response error
 
-각 voxel에서 b=(평균 예측−평균 측정)/측정 표준편차, q=예측 표준편차/측정 표준편차, r=부호 있는 Pearson 상관으로 두면 r²−OLS R²=b²+(q−r)²이다. 표 3은 각 항을 voxel, 참가자 순으로 평균했다. 평균 b는 과대·과소예측의 방향을, 평균 b²는 방향이 상쇄되기 전 오차 크기를 나타낸다. [개인별 분해](ood_calibration.csv)
+For each voxel, let b=(mean prediction−mean measurement)/measured standard deviation, q=predicted standard deviation/measured standard deviation, and r=signed Pearson correlation. Then r²−OLS R²=b²+(q−r)². Table 3 averages each term across voxels and then across participants. Mean b indicates the direction of overprediction or underprediction. Mean b² quantifies the magnitude of the squared error before positive and negative errors can cancel. [Participant-level decomposition](ood_calibration.csv)
 
-| ROI | 평균 b | 평균 b² | 평균 (q−r)² |
+| ROI | Mean b | Mean b² | Mean (q−r)² |
 |---|---:|---:|---:|
 | FFA | −0.0381 | 0.0154 | 0.0062 |
 | OFA | −0.0111 | 0.0151 | 0.0058 |
 | OPA | +0.0065 | 0.0251 | 0.0098 |
-| 얼굴 | −0.0250 | 0.0155 | 0.0062 |
-| 장소 | +0.0492 | 0.0266 | 0.0114 |
-| 신체 | −0.1131 | 0.0334 | 0.0059 |
-| 글자 | −0.1968 | 0.0610 | 0.0070 |
+| Face | −0.0250 | 0.0155 | 0.0062 |
+| Scene | +0.0492 | 0.0266 | 0.0114 |
+| Body | −0.1131 | 0.0334 | 0.0059 |
+| Text | −0.1968 | 0.0610 | 0.0070 |
 
-OPA에서 양·음 오차가 평균에서 상쇄됐지만 b²는 FFA보다 +0.0097 [0.0040, 0.0153], OFA보다 +0.0099 [0.0043, 0.0155] 컸다(각각 5/5명, Holm p=0.1875). FFA−OFA는 +0.0003 [−0.0018, 0.0024]였다. 네 범주 중 글자에서 평균 과소예측과 b²가 가장 컸고, 글자·신체의 부호 있는 평균 오차는 각각 5/5명에서 음수였다. 이 값은 9종 OOD 371장을 합한 결과이며, 개별 유형마다 같은 패턴이 성립하는지는 이 분석에서 검정하지 않았다.
+Positive and negative errors canceled in the OPA mean, but b² was higher in OPA than in FFA by +0.0097 [0.0040, 0.0153] and higher than in OFA by +0.0099 [0.0043, 0.0155] (5/5 participants for each, Holm p=0.1875). The FFA−OFA difference was +0.0003 [−0.0018, 0.0024]. Text had the greatest mean underprediction and largest b² of the four categories. Mean signed error was negative in 5/5 participants for both text and body. These results pool all 371 OOD images across 9 stimulus types. The analysis did not test whether the same pattern held within each type.
 
-## OPA 하위영역과 Replication의 관계
+## OPA subregions and their relationship to the replication
 
-Replication에서 고정한 OPA 가중치 군집은 학습 이미지에 의존한다. 그 학습 이미지와 각 일반화 시험 집합을 대조하면 Random은 fold당 930–955장, Tau 940–951장, Cluster 465–1,284장이 겹쳤다. 이 세 분할에서는 독립 localizer로 정한 OPA 전체만 주 분석에 사용했다. OOD 시험 371장은 겹침이 0장이어서 고정된 후방·전방 군집을 그대로 평가했다.
+The fixed OPA weight clusters from the replication depend on the training images. These images overlapped with the generalization test sets by 930–955 images per Random fold, 940–951 for Tau, and 465–1,284 for Cluster. For these three split schemes, the primary analysis used only the full OPA defined by the independent localizer. The 371 OOD test images had 0 overlap, which permitted evaluation of the fixed posterior and anterior clusters.
 
-**표 4.** OOD에서 각 이미지의 후방 평균−전방 평균을 예측 beta와 측정 beta로 각각 구하고, 두 차이를 이미지에 걸쳐 비교했다. 여기서 r은 부호 있는 상관이다.
+**Table 4.** For each OOD image, we computed the posterior mean minus the anterior mean separately for predicted and measured betas, then compared the two contrasts across images. Here r is the signed correlation.
 
-| 참가자 | Pearson r | OLS R² |
+| Participant | Pearson r | OLS R² |
 |---|---:|---:|
 | Sub-01 | 0.5483 | 0.2803 |
 | Sub-03 | 0.5959 | 0.3527 |
 | Sub-05 | 0.6190 | 0.3606 |
 | Sub-06 | 0.5424 | 0.2855 |
 | Sub-07 | 0.5946 | 0.3381 |
-| 평균 | 0.5800 | 0.3234 |
+| Mean | 0.5800 | 0.3234 |
 
-집단의 단순 평균에 대한 기술적 95% t 구간은 r [0.539, 0.621], OLS R² [0.276, 0.371]이다. 기존 공유 자연 이미지 641장에서는 같은 방향의 대비가 r=0.622–0.766이었다. 자극, encoder, 정규화가 달라 두 상관 범위의 차이로 OOD의 인과 효과를 추정할 수 없다. 표 4의 이미지별 군집 대비와 별도로, **개별 voxel 점수의 ROI 평균**은 OOD 후방 0.2201 / 0.1874, 전방 0.2463 / 0.2089였다. [후방−전방 대비](opa_contrast.csv) · [기존 결과](../README.md)
+The descriptive 95% t intervals for the unweighted group means were r [0.539, 0.621] and OLS R² [0.276, 0.371]. On the earlier set of 641 shared natural images, correlations for the contrast defined in the same direction were r=0.622–0.766. The stimuli, encoders, and normalization differ, so comparing these correlation ranges does not identify a causal effect of OOD stimuli. Separately from the image-wise cluster contrast in Table 4, **ROI averages of individual voxel scores** under OOD were 0.2201 / 0.1874 for posterior OPA and 0.2463 / 0.2089 for anterior OPA. [Posterior−anterior contrast](opa_contrast.csv) · [Earlier results](../README.md)
 
-| 판정 | 근거와 적용 범위 |
+| Assessment | Evidence and scope |
 |---|---|
-| 재현·독립 자극에서 확인 | 기존 전체 voxel 분할 결과가 일치하고, Cluster 하락 방향은 세 주 ROI와 두 지표 모두 5/5명에서 반복됐다. 원논문 Fig. 6과 연결되는 고정 OPA 두 군집의 이미지별 측정 반응 차이를 OOD에서도 양의 상관으로 예측했다. |
-| 부분 재현 | 기존 Fig. 4 / Table 1 대응 실험에서 얼굴·장소의 생성 우위는 예상 방향이었고 신체·글자는 100 seed에서도 그 우위가 없었다. Fig. 5 / Table 2 대응 실험에서 목표 반응은 독립 encoder 20/20쌍에서 증가했으나 상대 선택성은 OFA 20/20, FFA 11/20이었다. Fig. 8 / Table 4의 OPA 의미 속성은 일부 방향만 일치했다. 이번 자연·OOD 점수는 이들 생성 실험과 다른 측정량이다. |
-| 미검증 | 분할 간 실제 범주 선택성(예: 얼굴 대 비얼굴의 측정 반응 차이), OPA의 공통 해부학적 경계와 의미 선호, 새 분할에서 diffusion 유도 효과의 유지, 생성 이미지에 대한 실제 뇌 반응. Food ROI와 사람 평정도 평가되지 않았다. |
+| Reproduced or verified on independent stimuli | The overall split results matched the previous analysis, and the direction of the decline under Cluster recurred in 5/5 participants across all three primary ROIs and both metrics. Predictions of image-wise differences in measured responses between the two fixed OPA clusters, which correspond to Fig. 6 of the original paper, were positively correlated with measured differences on OOD stimuli. |
+| Partially replicated | In the earlier Fig. 4 / Table 1 pilot and follow-up, the generation advantage for face and scene was in the expected direction, and body and text showed no advantage even with 100 seeds. In the Fig. 5 / Table 2 comparison, predicted target responses increased in 20/20 independent encoder pairs, while relative selectivity was positive in 20/20 for OFA and 11/20 for FFA. The OPA semantic attributes in Fig. 8 / Table 4 agreed in direction only for some attributes. The present natural-image and OOD scores quantify different outcomes from the generation experiments. |
+| Unverified | Measured category selectivity across splits (e.g., the difference in measured response to faces and nonfaces), common anatomical boundaries and semantic preferences for OPA subregions, persistence of diffusion guidance effects when training on other splits, and measured neural responses to generated images. Food ROI and human ratings were not evaluated. |
 
-## 통계적 해석과 재현
+## Statistical interpretation and reproduction
 
-독립 단위는 참가자 5명이다. 효과 크기는 원 지표 단위의 대응 평균 차이로 보고했다. 양측 정확 부호반전 검정은 참가자 차이의 부호 교환가능성을 가정하고 32개 부호 조합을 열거했다. Holm 보정은 질문별로 적용했다. 주 ROI 분할−Random 18개, 보조 ROI 분할−Random 78개, 주 ROI 순위 24개, ROI 간 Cluster 하락량 차이 6개, OOD 평균 오차 제곱 차이 3개다. 최소 양측 정확 p는 0.0625다. 개별 95% CI는 근사 정규성을 가정한 미보정 t 구간이므로 일부 구간이 0을 제외해도 보정된 검정 결과와 구별해야 한다. [효과·신뢰구간·방향 일치 인원·정확 및 Holm p](contrasts.csv)
+The 5 participants were the independent units. Effect sizes are mean paired differences in the original metric units. The two-sided exact sign-flip test assumed sign exchangeability of participant differences and enumerated 32 sign assignments. Holm correction was applied separately to 18 primary ROI split−Random contrasts, 78 supplementary ROI split−Random contrasts, 24 contrasts for primary ROI rankings, 6 between-ROI differences in the Cluster decline, and 3 contrasts in squared OOD mean error. The minimum two-sided exact p-value is 0.0625. The pointwise 95% CIs are unadjusted t intervals that assume approximate normality. An interval excluding 0 therefore needs to be interpreted separately from the adjusted test result. [Effects, confidence intervals, directional agreement, and exact and Holm-adjusted p-values](contrasts.csv)
 
-ROI끼리 일부 voxel을 공유하고 개인별 ROI 크기가 다르다. 점수는 측정 신뢰도나 noise ceiling으로 보정하지 않았다. 시험 이미지의 범위·반복 수·반응 분산에 따라 관측 가능한 점수가 달라져, ROI 사이의 절대 순위를 생물학적 선택성 순위로 해석하기 어렵다. 추론은 이 참가자군에 사용한 이미지와 공식 분할에 조건부다. 측정 신뢰도가 Cluster 하락이나 글자 OOD 오차를 설명하는지 분리하려면, 같은 시험 이미지의 독립 반복 측정에서 ROI별 신뢰도를 추정하는 후속 분석이 가치가 있다.
+ROIs overlap and vary in size across participants. Scores were unadjusted for measurement reliability or noise ceilings. Test image range, repetition counts, and response variance influence predictive scores and limit their interpretation as rankings of biological selectivity. Inference is conditional on these participants' images and official splits. Independent repeats of the same test images could help assess whether ROI-level reliability contributes to the Cluster decline or the OOD error for text.
 
-새 결과를 재계산하려면 프로젝트 루트의 braindive 환경에서 아래 명령을 사용한다. 마지막 인수는 기존 부모 디렉터리 아래 새 경로다. CSV와 그림을 생성하며, 원본 모델과 점수는 입력으로만 사용한다.
+To recompute the results, run the command below from the project root in the braindive environment. The final argument is a new path under an existing parent directory. The command writes CSV files and figures and uses the original models and scores as inputs.
 
 ```bash
 /venv/braindive/bin/python -m laion_pipeline.roi_generalization references/generalization/roi_check

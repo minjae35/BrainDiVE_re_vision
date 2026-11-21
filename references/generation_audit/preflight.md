@@ -1,6 +1,6 @@
 # Paper-scale Table 1 generation preflight
 
-**Decision, 19 November 2026 (UTC).** The selected design is ready for an author-approved launch on the inspected host. The preflight used CPU checks and read-only GPU and billing queries. New experimental images: **0**. The original outcome and protocol remain at commit `81613d2b02d1ccedd9c7683a471438d4f1e312ba`. The two other budget options in that protocol are outside the selected design. [Frozen protocol](protocol.md)
+On 19 November 2026 (UTC), CPU checks and read-only GPU and billing queries established readiness for an author-approved launch. The preflight generated 0 images. Commit `81613d2b02d1ccedd9c7683a471438d4f1e312ba` preserves the original outcome and protocol. The two other budget options in the protocol were outside the selected design. [Frozen protocol](protocol.md)
 
 | Per participant, within each broad target | Reuse at γ=100 | Add at γ=100 | Add at γ=130 |
 |---|---:|---:|---:|
@@ -8,7 +8,7 @@
 | Body, word (each) | seeds 0–99 | 0 | 0–999 |
 | Across the five participants | 1,250 | 750 | 20,000 |
 
-**Assets and initial noise.** All 1,250 RGB PNGs decoded at 512 × 512. Their sidecars matched participant, target, seed, settings, complete finite 50-step trace and archived combined SHA-256 `3380bb72…c52453c`. The 12 frozen input hashes passed, including all five epoch-100 readouts, their ROI manifest, natural comparisons and previous score tables. Reconstructing the masks from the subject data reproduced every column in the 20 broad ROIs, in order. The natural score table has 5,353 distinct stimuli for each participant, including 641 shared test stimuli. Archived guided rows have finite target scores and five-way labels with winning prompt indices.
+**Assets and initial noise.** All 1,250 RGB PNGs decoded at 512 × 512. The sidecars matched participant, target, seed, settings, complete finite 50-step trace, and archived combined SHA-256 `3380bb72…c52453c`. All 12 frozen input hashes passed, including the five epoch-100 readouts, ROI manifest, natural comparisons, and prior score tables. Mask reconstruction reproduced every column of the 20 broad ROIs in order. Each participant's natural table contains 5,353 distinct stimuli, including 641 shared test stimuli. Guided rows have finite target scores and five-way labels with winning prompt indices.
 
 | Participant | Higher-visual width | Face | Place | Body | Word |
 |---|---:|---:|---:|---:|---:|
@@ -18,7 +18,7 @@
 | 06 | 8,102 | 474 | 1,358 | 1,700 | 183 |
 | 07 | 7,807 | 514 | 1,618 | 1,248 | 499 |
 
-Each seed produced its own distinct (1,4,64,64) initial latent, drawn in CPU FP32 and cast to FP16. The 1,000 ordered digests, each followed by a newline, hash to `a4c99afc5841a99b8e5615202f50c41d82fc8647b04a953655d2c033c82331bb`. All 1,250 historical records matched their seed's regenerated digest. Each future job checks this same seed table, passes the explicit tensor to the unchanged sampler and resets its device generator to the same integer seed. At γ=130 the 100-candidate pool is an index slice of the 1,000-candidate pool. There is one diffusion call per new key. Comparability here concerns initial noise and sampling settings; identical final pixels across runtime or hardware changes have not been tested.
+Each distinct initial latent has shape (1,4,64,64), drawn in CPU FP32 and cast to FP16. The 1,000 ordered digests, each terminated by a newline, hash to `a4c99afc5841a99b8e5615202f50c41d82fc8647b04a953655d2c033c82331bb`. All 1,250 historical records matched their regenerated digest. Each new job checks the same seed table, passes the latent explicitly to the unchanged sampler, and resets the device generator to the same integer seed. At γ=130 the 100-candidate pool is a slice of the 1,000-candidate pool, with one diffusion call per new key. The audit verified initial noise and sampling settings. It did not test final pixel identity across runtimes or hardware.
 
 **Model/runtime.** Verified the local SD snapshot `4e63672c`, timm ViT-B/16 snapshot `fbadfdd1`, CoCa ViT-L/14 snapshot `74207cb7`, and all 14 cached model/config/tokenizer files used in this check. The upstream diffusion and encoder files match `1a42c6e2`. The SD pipeline and backbone loaded offline on CPU. The loaded scheduler resolved to 50 steps, DPM-Solver++ order 2, midpoint, linspace, epsilon prediction, lower-order final. The sampling call retains FP16 SD, batch one, SAG .75, empty prompt, CFG 0 and the original gradient code. The worker enforces the archived environment package versions and timm 1.0.31. The official gated NSD-era weights still lack a byte-for-byte comparison. [Model file hashes](model_inputs.sha256) · [Historical input hashes](frozen_inputs.sha256)
 

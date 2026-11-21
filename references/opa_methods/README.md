@@ -1,10 +1,10 @@
 # Generalization Award evidence audit: fold-local OPA subdivisions
 
-**Finding.** A training-defined OPA subdivision predicted the *direction of a measured semantic interaction* in all five participants under the official Tau split when both shared and participant-unique images were included. Under semantic-cluster holdout, the measurable effects changed sign and each participant lacked a fifth estimable fold. The data support a conditional within-distribution extension; they do not establish generalization across all five held-out clusters. These are exploratory analyses designed with the earlier OOD result known. [Analysis specification](specification.md) · [Original H3](../submission_audit/analysis-plan.md)
+With both shared and participant-unique images included, the measured OPA interaction was positive in all five participants under the official Tau split using training-defined OPA subdivisions. Held-out Cluster effects changed sign, and every participant lacked a fifth estimable fold. The results support a conditional extension within the distribution. The complete five-fold Cluster estimate remains unavailable. These analyses are exploratory and were designed after the earlier OOD result was known. [Analysis specification](specification.md) · [Original H3](../submission_audit/analysis-plan.md)
 
 ## Official methods and outcome
 
-The initiative asks generalization entrants to use Methods 1 and 2; Method 3 is additional. It distinguishes analyses learned on training stimuli from analyses with no fitting step, and notes that highly specific subsets may lack support. Here the parent OPA comes from an independent localizer, but subdivision membership depends on weights learned from fMRI. We therefore follow the **trained-model route**: derive membership on the training side, then measure the ROI-by-stimulus interaction on the held-out side. The previously reported encoder Pearson r² and OLS R² answer a different question. [Official Generalization Guide](https://www.re-vision-initiative.org/generalization) · [Official split definitions](https://laion-fmri.hebartlab.com/train_test_splits.html) · [Encoder results](../generalization/README.md)
+The Generalization Guide asks entrants to use Methods 1 and 2, with Method 3 optional. It distinguishes fitted and unfitted analyses and recognizes that specific stimulus subsets may have insufficient support. The parent OPA comes from an independent localizer, while the subdivisions depend on fMRI-trained weights. We therefore define the subdivisions using trained readouts and measure the ROI-by-stimulus interaction on held-out images. The earlier Pearson r² and OLS R² quantify encoder prediction accuracy. [Official Generalization Guide](https://www.re-vision-initiative.org/generalization) · [Official split definitions](https://laion-fmri.hebartlab.com/train_test_splits.html) · [Encoder results](../generalization/README.md)
 
 | Guide method | Existing evidence before this extension | Status for the H3 neural endpoint |
 |---|---|---|
@@ -31,13 +31,13 @@ For each included test image we used the actual repeat-averaged, training-sessio
 | Sub-06 | 5/7 | 27/37 | +.130 | +.108 | +.278 |
 | Sub-07 | 7/6 | 31/30 | +.130 | +.055 | +.155 |
 
-The four estimable shared-only Tau cells were positive (+.148 to +.438). In expanded Tau, mean indoor-minus-nature effects were +.102 posterior and −.057 anterior; individual simple effects did not always have opposite signs. The earlier fixed-mask, shared-source H3 estimates were +.072 in LAION and +.245 in NSD-source images. Those and the Tau estimate concern different groupings of stimuli and different readouts; their differences cannot be assigned to split choice alone.
+The four estimable shared-only Tau cells were positive (+.148 to +.438). For expanded Tau, mean indoor-minus-nature effects were +.102 in posterior OPA and −.057 in anterior OPA, although individual simple effects sometimes shared the same sign. Earlier fixed-mask, shared-source H3 estimates were +.072 for LAION and +.245 for NSD-source images. Readouts and stimulus groupings changed alongside the split, precluding attribution to the split alone.
 
 ![Held-out H3 effects and image counts by participant, scope and split](results/fold_support.png)
 
 **Figure.** Each cell shows H3 and the indoor/nature image counts. Gray indicates failure of the minimum count. Cluster numbers refer to official folds for that participant, not a common semantic class across participants. [Vector figure](results/fold_support.pdf)
 
-Expanded Cluster included 14 positive and 6 negative cells, from −.217 to +.263. Each participant had at least one negative eligible fold. The insufficient folds contained only two or three indoor images: Sub-01 Cluster 0, Sub-03 Cluster 1, Sub-05 Cluster 2, Sub-06 Cluster 0 and Sub-07 Cluster 4. Support failures are tied to semantic composition. An average dropping those cells would target a selected set of folds. Conversely, all five eligible shared-only Cluster cells were positive, but these represent just one fold per participant. Neither pattern warrants a complete-grid estimate or a test using the number of cells as n.
+Expanded Cluster yielded 14 positive and 6 negative cells (−.217 to +.263), with at least one negative eligible fold per participant. The ineligible folds had two or three indoor images each (Sub-01 Cluster 0, Sub-03 Cluster 1, Sub-05 Cluster 2, Sub-06 Cluster 0, and Sub-07 Cluster 4). Dropping these cells would condition the average on stimulus composition. All five eligible shared-only cells were positive, but each represents only one fold per participant. Neither scope supports the complete-grid estimate, and the cells are not independent participants.
 
 ### Are the masks comparable?
 
@@ -51,11 +51,11 @@ The parent OPA and voxel coordinates were checked against the frozen manifest. A
 | Sub-06 | .904–.981 | .967–.994 | .981–.996 | .955 | 1.83–2.11 |
 | Sub-07 | .910–.986 | .982–.997 | .968–.995 | .963 | 1.64–1.89 |
 
-Centroid y ordering is guaranteed bilaterally by naming, not independently discovered by this check. The within-hemisphere gaps also had positive signs, but Sub-07 left was only 0.39–0.88 mm. The training sets overlap substantially and share participants, parent parcels and pretrained backbone. High stability supports reliable recovery of similar voxel sets under these fits; it neither identifies an NSD cluster homologue nor forces neural effects to agree across image distributions. [All within-person mask pairs](results/pairs.csv)
+Bilateral centroid y ordering follows the naming rule. Within-hemisphere gaps were also positive, although the left hemisphere of Sub-07 had a gap of only 0.39–0.88 mm. The overlapping training sets share participants, parent parcels, and a pretrained backbone. The stability results support recovery of similar voxel sets across these fits. NSD homology and the consistency of neural effects across distributions require separate evidence. [All within-person mask pairs](results/pairs.csv)
 
 ## Can OOD separate enclosure, naturalness and depth?
 
-We audited the existing 371-image OOD pool and all five human descriptions per image, with separate explicit-cue dictionaries fixed before inspecting these counts. These are screening proxies for annotation support, not expert labels or new ratings. Scene nouns in H3 (e.g., a kitchen or mountain) were not silently recoded as independent enclosure and naturalness judgments. The archived curator subtype, pixel measures and their earlier adjusted outcomes were reused from the robustness analysis. [All OOD images and axis counts](results/ood_support.csv) · [Earlier controls and repeat checks](../opa_robustness/README.md)
+We screened all 371 OOD images and their five human descriptions using explicit-cue dictionaries fixed before inspecting counts. These proxies assess annotation coverage. They provide neither expert labels nor new ratings. H3 scene nouns such as kitchen and mountain were not treated as separate enclosure or naturalness labels. Curator subtypes, pixel descriptors, and adjusted effects come from the earlier robustness analysis. [All OOD images and axis counts](results/ood_support.csv) · [Earlier controls and repeat checks](../opa_robustness/README.md)
 
 | Explicit axis, ≥2 captions | Pole 1 | Pole 2 | Unknown | Conflicting |
 |---|---:|---:|---:|---:|
@@ -88,7 +88,7 @@ In original Table 4, 85–90% of observer responses assigned indoor content to g
 2. **Required for interpretation.** State the maximum claim as a measured *relative response to two cue-defined image sets*. Neither high voxel overlap nor a positive adjusted contrast identifies the cause. Include the small-sample exact-test limit, fixed image samples, lexical ascertainment, unequal repetition/reliability and pretrained-model overlap. Have the human authors verify the report against the accepted proposal and finalize declarations. The extended scope and every new mask analysis are post-H3 exploratory work.
 3. **Optional, only for a stronger claim.** Independent image annotation can test whether crossed and matched scene groups exist. Comparable blinded group choices are needed to claim replication of original Table 4, but the public guide does not impose new human ratings on all submissions. OOD annotation would not fill the missing regular Cluster folds. Any new Cluster labeling would change the estimand and need a separate locked design; lowering the floor or collapsing folds retrospectively is not a remedy. Additional encoder training or diffusion generation has no clear benefit for either support problem. [Initiative scope](https://www.re-vision-initiative.org/replication)
 
-**Reproduction.** From the repository root, using the existing local input releases, point the command at a new destination. Only CPU weight clustering and measurement summaries are performed. The 60 historical training runs, previous H3 outputs and raw image assets are inputs.
+**Reproduction.** Run from the repository root with the existing input releases and a new destination. The command uses CPU for weight clustering and measurement summaries and reads the 60 historical runs, earlier H3 outputs, and raw image assets.
 
 ```bash
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /venv/braindive/bin/python -Bm laion_pipeline.opa_methods references/opa_methods/new_results

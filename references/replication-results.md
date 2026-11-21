@@ -1,40 +1,40 @@
-# BrainDiVE replication on LAION-fMRI
+# BrainDiVE replication pilot on LAION-fMRI
 
-## 원 논문과 비교한 설계
+## Study design in relation to the original paper
 
-Luo 등은 NSD의 각 참가자에서 약 9,000장의 개별 이미지로 higher-visual encoder를 학습하고 약 1,000장의 공유 이미지에서 평가했다. 본문 중심 참가자는 S1·S2·S5·S7, Table 1은 S1·S2, 부록의 범주 분석은 8명이다. 이 프로젝트는 LAION-fMRI의 독립적인 참가자 다섯 명을 사용한다. 각자 4,712개 unique 이미지로 학습한 기존 epoch-100 readout과 641개 shared LAION 이미지의 측정값을 사용했다. 이 문서의 생물학적 표본 수는 5명이다. [논문 및 부록](https://arxiv.org/pdf/2306.03089) · [공식 코드](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37)
+Luo et al. trained a higher-visual encoder on approximately 9,000 participant-specific images per NSD participant and evaluated it on approximately 1,000 shared images. The main text focused on S1, S2, S5, and S7. Table 1 used S1 and S2, and the supplement included 8 participants in the category analysis. For each of the 5 independent LAION-fMRI participants, the pilot used an existing epoch-100 readout trained on 4,712 unique images and measured responses to 641 shared LAION images. The later paper-scale Table 1 comparison is reported separately. [Paper and supplementary material](https://arxiv.org/pdf/2306.03089) · [Official code](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37) · [Paper-scale results](generation_audit/paper_scale/results.md)
 
-- **Encoder와 생성.** 원 방법은 frozen LAION-2B ViT-B/16의 단위 길이 512차원 embedding, voxel별 linear weight와 bias, MSE, 100 epoch다. 이식 코드도 기존 5개 모델을 그대로 읽었다. NSD의 통계 임계값은 보통 t > 2였으며 본문 §4.3은 FFA/OFA의 시각화·평가에 t > 5를 명시한다. 공식 데모 파일은 t2 파일을 읽는다. LAION에서는 native-space category parcel ∩ 해당 fLoc z > 2 ∩ encoder mask를 사용했다. 원 논문의 생성 설정은 512px, SD 2.1-base, DPM-Solver++ 50 step, SAG 0.75, 빈 프롬프트, γ=130이다. 이번 실행은 기존 실험과 공개 데모 권고에 맞춘 γ=100이다. 이전과 같은 SD 2.1-base 커뮤니티 배포본을 사용했다. 원 가중치와의 바이트 일치는 확인하지 않았다.
-- **자극 검색과 분류.** 자연 이미지는 같은 ROI 내 반복 평균·세션 정규화 **측정 beta**로 정렬했다. 한 사람당 기존 replication pool 전체 5,353장(학습 및 공유 이미지)을 쓴 기술적 검색이다. 생성 이미지는 실제로 저장한 PNG를 guiding encoder로 읽어 계산한 **예측 반응**으로 정렬했다. 양쪽 모두 동일한 CoCa ViT-L/14 LAION-2B와 부록 §15의 프롬프트 37개를 사용했다. 코사인 유사도가 가장 높은 프롬프트의 범주를 정답 범주와 대조했다. Food도 가능한 오분류다. 기존 OpenAI CLIP의 범주별 softmax 합산 결과는 이 정확도와 다르다.
-- **표본과 분모.** 참가자마다 네 범주(face/scene/body/text)와 두 OPA 군집에 동일한 seed 0–24를 배정했다. 원 논문은 broad category당 1,000장, OPA 및 개별 ROI당 500장이었다. Table 1의 비율에 맞춰 생성 상위 10%·20%는 3·5장(올림), 자연 상위 1%·2%는 54·108장이다. 참가자별 생성 상위 10%에서는 한 장이 33.3%p를 바꾼다. 한 seed의 무조건 생성 baseline은 참가자와 조건이 공유한다.
-- **통계 단위.** 참가자 내에서 점수 또는 대응 차이를 먼저 계산하고 5명을 동일 가중했다. 주 비교는 생성 상위 10%와 자연 상위 1%의 범주 일치율 차이다. 참가자별 효과 부호의 교환가능성을 가정한 양측의 정확한 sign-flip 검정과 네 범주 내 Holm 보정을 적용했다. OPA의 네 의미 속성은 별도 보정군이다. 동일 seed 및 공유 이미지에 조건부인 분석이다. 5명일 때 양측 최소 p는 0.0625, 독립 평가자 4명일 때 0.125다. CLIP 이미지 분류, encoder 예측, 자연 이미지의 측정 beta, 사람의 지각 평가는 서로 다른 결과변수다.
-- **공식 자료의 범위.** 공개 checkout에는 category guidance 예제와 encoder·diffusion 코드가 있다. README가 열거한 별도 sub-ROI 생성 스크립트, 정확한 vMF 초기화·농도 설정, Table 1 평가 실행 스크립트는 해당 커밋에 없다. 부록의 winning-prompt 규칙을 구현하고 OPA 설정 및 실제 voxel 열을 생성 전 고정했다. [고정 프로토콜](replication-protocol.md)
+- **Encoder and generation.** The original method used unit-normalized 512-dimensional embeddings from a frozen LAION-2B ViT-B/16, voxel-wise linear weights and biases, MSE, and 100 epochs. The port used the 5 existing models as saved. The usual NSD threshold was t > 2, and §4.3 specifies t > 5 for FFA/OFA visualization and evaluation. The official demo loads the t2 files. For LAION-fMRI, we intersected each native-space category parcel with its corresponding fLoc z > 2 mask and the encoder mask. The original generation settings were 512 px, SD 2.1-base, DPM-Solver++ with 50 steps, SAG 0.75, an empty prompt, and γ=130. This run used γ=100, consistent with the preceding experiments and the public demo recommendation. We used the same community distribution of SD 2.1-base as in the preceding experiments. Byte-level identity with the original weights was unverified.
+- **Stimulus retrieval and classification.** Natural images were ranked by **measured betas** within the same ROI, using session-normalized values averaged across repetitions. The descriptive retrieval used each participant's full replication pool of 5,353 training and shared images. Generated images were ranked by **predicted responses**, obtained by running the saved PNGs through the guiding encoder. Both sources were evaluated using the same CoCa ViT-L/14 LAION-2B model and the 37 prompts from Supplementary §15. We compared the category of the prompt with the highest cosine similarity with the target category. Food was a possible misclassification. The earlier OpenAI CLIP results based on category-wise sums of softmax scores measure a different quantity.
+- **Samples and denominators.** Each participant used the same seeds 0–24 for the four categories (face/scene/body/text) and the two OPA clusters. The original paper generated 1,000 images per broad category and 500 per OPA cluster or individual ROI. Applying the Table 1 fractions gave 3 and 5 images for the generated top 10% and 20% after rounding up, and 54 and 108 images for the natural top 1% and 2%. One image changes a participant's generated top 10% accuracy by 33.3 percentage points. The unconditional generation baseline for a given seed is shared across participants and conditions.
+- **Statistical units.** Scores or paired differences were first computed within each participant, then averaged with equal weight across the 5 participants. The primary contrast is the difference in category accuracy between the generated top 10% and natural top 1%. We used a two-sided exact sign-flip test under sign exchangeability of participant effects, with Holm correction across the four categories. The four OPA attributes form a separate correction family. Inference is conditional on the matched seeds and shared images. The minimum two-sided p-value is 0.0625 with 5 participants and 0.125 with 4 independent evaluators. CLIP image classification, encoder predictions, measured betas for natural images, and human perceptual judgments are distinct outcomes.
+- **Scope of the official materials.** The public checkout contains a category guidance example and the encoder and diffusion code. That commit does not contain the separate sub-ROI generation script listed in its README, the exact vMF initialization and concentration settings, or a script that runs the Table 1 evaluation. We implemented the winning-prompt rule from the supplement and fixed the OPA settings and voxel columns before generation. [Frozen protocol](replication-protocol.md)
 
-## Figure와 Table 대응표
+## Correspondence to the original figures and tables
 
-| 원문 | 원문 질문과 자료 | 이번 LAION 대응 및 남은 차이 |
+| Original item | Original question and materials | LAION-fMRI counterpart and remaining differences |
 |---|---|---|
-| Fig. 1 | 여러 목표의 생성 예시 | 4개 broad category와 두 OPA 군집의 참가자별 랭킹 패널. Food 제외 |
-| Fig. 2 | 예측 clean image에서 encoder gradient를 이용한 diffusion | 공식 denoising loop 재사용. 50단계 gradient 상태와 초기 noise hash 기록 |
-| Fig. 3 | S1 category-selective voxel의 위치 | 5명에 대해 실제 encoder에 포함된 4개 범주 mask의 native T1w 투영. NSD 표면 및 food mask와 차이 |
-| Fig. 4, S.1–S.8 | 대상별 측정 상위 자연 이미지와 예측 상위 생성 이미지 | 참가자별 4개 범주에서 자연·생성 top-5 패널. 기존 FFA1/PPA/EBA 실험은 개별 parcel 참고값 |
-| Table 1, S.1–S.4 | 5-way winning-prompt 정확도, 자연과 생성의 상위 집합 비교 | 5-way 판정 및 순위 기준 적용. 평가 대상은 4개 범주, 참가자는 5명. 작은 상위 집합과 food 부재로 원 논문의 Mean5와 직접 비교하기 어렵다 |
-| Fig. 5, S.20–S.23 | FFA/OFA별 자연·생성 상위 이미지, 본문에는 NeuroGen 비교 | Sub-01 통합 FFA/OFA 자극과 4개 외부 encoder 점수 재사용. 자연·생성 top-5 패널. NeuroGen 산출물과 5명 각각의 독립 생성 자료는 없음 |
-| Table 2, S.5 | photorealistic faces, animals, abstract shapes/lines에 대한 FFA/OFA/Same 사람 응답 및 표준오차 | 세 질문에 대한 신규 행동 자료 없음. 독립 encoder의 반응과 기존 CLIP 세부 속성은 보조 근거 |
-| Fig. 6, S.24 | OPA·food 내부 vMF weight clusters의 표면 분포 | OPA의 2개 vMF 군집, 5명의 좌표·크기·native 투영 및 측정 test 반응 검증. Food 제외 |
-| Fig. 7, S.27–S.28 / Table 3, S.6 | Food 두 군집의 자연·생성 예시, 건강함·채소/과일·색상·거리 사람 판단 | 독립적으로 정의된 food ROI 부재로 미실시. food classifier 출력으로 마스크를 만들지 않음 |
-| Fig. 8, S.25–S.26 | OPA 각 군집의 자연·생성 top-10 및 실내/실외 차이 | 5명 각 군집의 자연·생성 top-10 패널, 해부학적으로 고정한 라벨 간 속성 차이. paper cluster 번호와의 일대일 대응은 미확인 |
-| Table 4, S.7 | OPA의 angular/geometric, indoor, natural, far away 집단 판단 및 표준오차 | 같은 4개 개념의 고정 CoCa 프롬프트 대조를 계산. 사람의 선택 비율과 표준오차는 미측정 |
-| S.9–S.18 | S1 범주별 각 2개 예시의 공간 gradient 및 중간 RGB trajectory | 4개 범주에 step별 loss·response·gradient 보정 norm trace가 있음. 원 부록의 공간 heatmap·중간 RGB와 food trajectory는 없음 |
-| S.19 | 공유 test의 voxel별 encoder R² 지도 | 기존 5명의 641장 test voxel-wise Pearson r²를 native 좌표에 표시. LAION higher-visual에서만 평가 |
+| Fig. 1 | Generation examples for multiple targets | Ranked panels by participant for 4 broad categories and two OPA clusters. Food was excluded. |
+| Fig. 2 | Diffusion using encoder gradients on the predicted clean image | Reused the official denoising loop and recorded gradient diagnostics for 50 steps and initial noise hashes. |
+| Fig. 3 | Locations of category-selective voxels in S1 | Native T1w projections for 5 participants of the 4 category masks represented in the encoder. The original uses the NSD surface and includes a Food mask. |
+| Fig. 4, S.1–S.8 | Natural images ranked by measured response and generated images ranked by predicted response for each target | Natural and generated top-5 panels for 4 categories per participant. Earlier FFA1/PPA/EBA experiments provide individual-parcel references. |
+| Table 1, S.1–S.4 | 5-way winning-prompt accuracy for highly ranked natural and generated subsets | Used the 5-way decision and ranking rules. The evaluation covers 4 target categories and 5 participants. The small selected subsets and absence of Food limit direct comparison with the original Mean5. |
+| Fig. 5, S.20–S.23 | Top natural and generated images for FFA and OFA, with a NeuroGen comparison in the main text | Reused the combined FFA/OFA stimuli for Sub-01 and scores from 4 other encoders. Provided natural and generated top-5 panels. NeuroGen outputs and independent generations for all 5 participants were unavailable at this stage. |
+| Table 2, S.5 | Human FFA/OFA/Same responses and standard errors for photorealistic faces, animals, and abstract shapes/lines | No new behavioral data for the three questions. Responses from independent encoders and earlier CLIP attribute scores provide supplementary evidence. |
+| Fig. 6, S.24 | Surface distribution of vMF weight clusters within OPA and Food | 2 OPA vMF clusters, with coordinates, sizes, native-space projections, and checks against measured test responses in 5 participants. Food was excluded. |
+| Fig. 7, S.27–S.28 / Table 3, S.6 | Natural and generated examples for two Food clusters and human judgments of healthiness, vegetables/fruits, color, and distance | Not evaluated because no independently defined Food ROI was available. Food classifier outputs were not used to define a mask. |
+| Fig. 8, S.25–S.26 | Natural and generated top-10 images for each OPA cluster and indoor/outdoor differences | Natural and generated top-10 panels for each cluster in 5 participants and attribute differences between clusters with anatomically ordered labels. A one-to-one correspondence with the paper's cluster numbers remains unverified. |
+| Table 4, S.7 | Human group judgments and standard errors for angular/geometric, indoor, natural, and far away | Computed fixed CoCa prompt contrasts for the same 4 concepts. Human choice proportions and their standard errors were not measured. |
+| S.9–S.18 | Spatial gradients and intermediate RGB trajectories for 2 examples per category in S1 | Step-wise loss, response, and gradient correction norm traces are available for 4 categories. The supplementary spatial heatmaps and intermediate RGB outputs, as well as the Food trajectory, are unavailable. |
+| S.19 | Voxel-wise encoder R² maps on shared test images | Mapped existing voxel-wise Pearson r² for the 641 test images to native coordinates for 5 participants. Evaluation covered only LAION-fMRI higher-visual voxels. |
 
-원 논문은 얼굴·장소·신체·글자 localizer와 별도로 외부 연구의 food-selective voxels를 사용했다. LAION에서 같은 의미의 food localizer가 확인되지 않아 food target 생성, food 내부 분할, 5개 생성 범주의 평균은 미평가다. 인간 대상 평가나 생성 자극에 대한 신규 fMRI 획득은 수행하지 않았다.
+The original paper used food-selective voxels from an external study alongside the face, scene, body, and text localizers. No equivalent food localizer was identified in LAION-fMRI. Food-targeted generation, subdivision of the Food ROI, and the mean across 5 generation categories were therefore not evaluated. The study collected no new human ratings or fMRI responses to generated stimuli.
 
-## OPA 분할의 독립 점검
+## Independent checks of the OPA subdivision
 
-Frozen target manifest를 별도 계산한 fLoc contrast와 rsquare NIfTI affine에 대조했다. 다섯 참가자 모두 OPA 두 군집이 서로 겹치지 않고 원래 OPA voxel 집합을 정확히 덮었다. 좌표를 NIfTI voxel index에서 직접 재계산한 값도 일치했다. 행 순서를 무작위로 바꾸고 32개 초기점으로 다시 적합해 라벨 교환을 허용했을 때 배정 일치율은 모두 100%였다. 군집 할당에는 이미지, 좌표, bias를 사용하지 않았다.
+We checked the frozen target manifest against independently calculated fLoc contrasts and the rsquare NIfTI affine. In all five participants, the two OPA clusters were disjoint and together exactly covered the original OPA voxel set. Coordinates recomputed directly from the NIfTI voxel indices also matched. After randomizing row order and refitting from 32 initializations, assignment agreement was 100% for all participants when label swaps were allowed. Cluster assignment did not use images, coordinates, or biases.
 
-| 참가자 | 후방 / 전방 voxel | 두 weight 중심 코사인 | 전방−후방 중심 y 차이 (mm) | 공유 자연 이미지의 예측–측정 군집 차이 Pearson r |
+| Participant | Posterior / anterior voxels | Cosine similarity between weight centroids | Anterior−posterior centroid y difference (mm) | Pearson r between predicted and measured cluster differences for shared natural images |
 |---|---:|---:|---:|---:|
 | Sub-01 | 448 / 481 | 0.661 | 7.65 | 0.652 |
 | Sub-03 | 384 / 500 | 0.655 | 3.05 | 0.712 |
@@ -42,60 +42,60 @@ Frozen target manifest를 별도 계산한 fLoc contrast와 rsquare NIfTI affine
 | Sub-06 | 233 / 383 | 0.713 | 1.82 | 0.669 |
 | Sub-07 | 563 / 311 | 0.594 | 1.78 | 0.766 |
 
-마지막 열은 기존 replication test의 641장 각각에서 두 OPA 군집의 반응 차이를 먼저 계산한 뒤, 예측 차이와 측정 차이 사이의 상관을 구한 것이다. 후방·전방은 산출된 군집을 y 중심 순으로 붙인 이름이므로 양의 중심 차이는 그 자체로 독립 검증이 아니다. 좌우 반구를 따로 보았을 때 전방 군집에서 뽑은 한 voxel의 y가 후방 군집의 한 voxel보다 클 확률(동점 0.5)은 0.494–0.940이었다. Sub-07 좌반구에서 두 분포의 순위 분리는 거의 없었다. 참가자마다 공간 중첩이 달라 두 개의 날카로운 해부학 경계가 공통으로 존재한다고 결론 내리기 어렵다.
+For each of the 641 replication test images, we computed the difference between the two OPA clusters. The final column correlates predicted and measured differences across images. The posterior and anterior labels follow centroid y, so a positive centroid gap does not independently validate the subdivision. Within hemispheres, the probability that an anterior voxel had a larger y coordinate than a posterior voxel (ties weighted 0.5) ranged from 0.494–0.940. Separation by rank was nearly absent in Sub-07's left hemisphere. Variable spatial overlap limits evidence for a shared, sharp anatomical boundary.
 
-## FFA와 OFA
+## FFA and OFA
 
-기존 Sub-01의 통합 FFA(FFA1 ∪ FFA2, 293 voxel), OFA(129 voxel), 그리고 같은 seed의 대조군 각 25장을 사용했다. 네 독립 참가자 encoder에서 목표 ROI의 baseline 대비 예측 반응 변화는 FFA 평균 +0.789, OFA 평균 +0.659이며 양쪽 모두 4/4명이 양수였다. 같은 얼굴 네트워크 내 표준화 상대 선택성은 FFA 3/4명, OFA 4/4명이 양수였다. 다섯 encoder를 합산하면 목표 반응 증가는 5/5명이지만, 여기에 생성에 사용된 Sub-01이 포함된다.
+We used the existing sets of 25 images each for combined FFA (FFA1 ∪ FFA2, 293 voxels), OFA (129 voxels), and the seed-matched baseline from Sub-01. Across the four independent participant encoders, mean predicted target responses increased over baseline by +0.789 for FFA and +0.659 for OFA, with positive changes in 4/4 participants for each ROI. Within the same face network, standardized relative selectivity was positive in 3/4 for FFA and 4/4 for OFA. All 5/5 encoders showed increased target responses when pooled, including the Sub-01 encoder used for generation.
 
-기존 세부 CLIP probe에서 FFA−OFA의 평균 차이는 realistic whole face +0.089, nonhuman face −0.085, abstract face shape −0.077이었다. 원 논문의 방향과 일부 정합하지만 6개 세부 속성 중 Holm 보정 후 유의한 차이는 없었다. 이 결과는 25개 seed를 가진 하나의 생성 참가자에 해당한다. 원 논문 Table 2의 세 가지 사람 판단과 NeuroGen 비교는 아직 재현 여부가 열려 있다. 과거 결과 JSON의 평가 계획에 나열된 다섯 항목은 Table 2 표 머리글의 잘못된 분해다. 원문의 세 항목은 위 대응표에 기록했다.
+In the earlier fine-grained CLIP probe, the mean FFA−OFA differences were +0.089 for realistic whole face, −0.085 for nonhuman face, and −0.077 for abstract face shape. The directions partly agree with the original paper, but none of the 6 attributes showed a significant difference after Holm correction. This result comes from one generator participant with 25 seeds. Replication of the three human judgments in the original Table 2 and the NeuroGen comparison remains unverified. The five items in the evaluation plan of the earlier results JSON arose from an incorrect parsing of the Table 2 headers. The correspondence table above lists the three original items.
 
-이번 CoCa 5-way 판정에서 기존 FFA 생성물의 11/25장, OFA의 16/25장이 face로 분류됐다. 원 논문의 “어느 집단에 더 사실적인 얼굴이 많은가”와 이번의 “어느 프롬프트가 이겼는가”는 다른 질문이다. 목표 ROI의 예측 반응 증가는 재현됐지만, 이 자극에서 FFA의 광범주 face 적중률 우위는 관찰되지 않았다. 독립 4명의 목표 증가에 대한 양측 exact p는 각각 0.125, 얼굴 상대 선택성을 포함한 네 비교의 Holm p는 모두 0.50이었다.
+In this 5-way CoCa evaluation, 11/25 existing FFA images and 16/25 OFA images were classified as face. The original paper asked which group contained more realistic faces. This evaluation identifies the winning prompt. The increase in predicted target response was reproduced, while FFA showed no advantage in broad face-category accuracy for these stimuli. The two-sided exact p-value for target-response increases was 0.125 for each ROI across the 4 independent evaluators. Holm p was 0.50 for all four comparisons, including relative selectivity within the face network.
 
-## Category selectivity 결과
+## Category selectivity results
 
-표는 참가자별 적중률(%)을 동일 가중 평균한 값이다. 동일 seed 대조군은 25개 고유 이미지다. Food는 실제로 대조군 한 장에서 winning class였다.
+The table gives equally weighted participant-level hit rates (%). The seed-matched baseline comprises 25 distinct images. Food was the winning class for one baseline image.
 
-| 목표 | 대조군 | 생성 전체 | 자연 전체 | 생성 top 10% | 자연 top 1% | 생성 top 20% | 자연 top 2% | 주 비교 Holm p |
+| Target | Baseline | All generated | All natural | Generated top 10% | Natural top 1% | Generated top 20% | Natural top 2% | Primary contrast Holm p |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 얼굴 | 28.0 | 73.6 | 21.5 | 80.0 | 56.3 | 84.0 | 54.1 | 0.375 |
-| 장소 | 48.0 | 96.0 | 19.3 | 100.0 | 58.9 | 100.0 | 58.0 | 0.250 |
-| 신체 | 12.0 | 51.2 | 33.3 | 60.0 | 59.3 | 64.0 | 56.9 | 1.000 |
-| 글자 | 8.0 | 39.2 | 20.9 | 46.7 | 62.2 | 52.0 | 53.9 | 1.000 |
+| Face | 28.0 | 73.6 | 21.5 | 80.0 | 56.3 | 84.0 | 54.1 | 0.375 |
+| Scene | 48.0 | 96.0 | 19.3 | 100.0 | 58.9 | 100.0 | 58.0 | 0.250 |
+| Body | 12.0 | 51.2 | 33.3 | 60.0 | 59.3 | 64.0 | 56.9 | 1.000 |
+| Text | 8.0 | 39.2 | 20.9 | 46.7 | 62.2 | 52.0 | 53.9 | 1.000 |
 
-네 범주 모두 모든 참가자에서 전체 생성물의 적중률이 baseline보다 높았다. 주 비교의 평균 차이는 얼굴 +23.7, 장소 +41.1, 신체 +0.7, 글자 −15.6%p였다. 얼굴과 장소는 원 논문과 같은 방향이지만 신체 차이는 작았고 글자는 반대 방향이었다. 다섯 참가자 각각 생성 상위 세 장 중 얼굴 정답 수는 3·2·2·3·2장, 장소는 모두 3장, 신체는 2·1·1·3·2장, 글자는 0·2·0·3·2장이었다. Holm 보정 후 네 주 비교 모두 p > 0.05였다. 원 논문의 전 범주 우위를 이 pilot에서 확인했다고 결론 내릴 수 없다.
+Across all participants and four categories, accuracy over all generated images exceeded the matched baseline. Mean primary contrasts were +23.7 for face, +41.1 for scene, +0.7 for body, and −15.6 percentage points for text. Face and scene matched the original direction, body showed little difference, and text went in the opposite direction. For the five participants, top-three hits were 3, 2, 2, 3, and 2 for face, 3 for each participant for scene, 2, 1, 1, 3, and 2 for body, and 0, 2, 0, 3, and 2 for text. All four contrasts had p > 0.05 after Holm correction. The pilot did not establish a generation advantage across all categories.
 
-같은 seed 대조군을 뺀 guiding encoder의 평균 예측 반응은 얼굴 +0.804, 장소 +0.421, 신체 +0.814, 글자 +0.521이었다. 얼굴 유도 시 신체 예측도 +0.517, 신체 유도 시 얼굴 예측도 +0.606 증가했다. 따라서 범주 선택성을 해석할 때 목표 반응 상승, 다른 ROI와의 차이, 이미지의 CoCa 범주를 함께 보아야 한다.
+Mean guiding-encoder predictions after subtracting the seed-matched baseline were +0.804 for face, +0.421 for scene, +0.814 for body, and +0.521 for text. Face guidance also increased the predicted body response by +0.517, and body guidance increased the predicted face response by +0.606. Interpreting category selectivity therefore requires considering the pattern of target-response increases, contrasts with other ROIs, and image categories assigned by CoCa.
 
-## OPA 속성 결과
+## OPA attribute results
 
-각 값은 참가자별 **후방−전방** CoCa 프롬프트 대조(코사인 차이)의 5명 평균이다. 생성물은 모든 seed를 사용했다. 자연 이미지는 각 군집의 측정 beta 상위 54장을 사용했다.
+Each value is the mean across 5 participants of the **posterior−anterior** CoCa prompt contrast (difference in cosine similarities). All seeds were used for generated images. The natural set comprised the 54 images with the highest measured betas for each cluster.
 
-| 속성 | 생성 차이 | 자연 차이 | 생성 차이 양수인 참가자 | 생성 raw p | 생성 Holm p |
+| Attribute | Generated difference | Natural difference | Participants with positive generated differences | Generated raw p | Generated Holm p |
 |---|---:|---:|---:|---:|---:|
-| 각진·기하학적 | +0.0033 | −0.0042 | 4/5 | 0.2500 | 0.250 |
-| 실내 | +0.0092 | +0.0170 | 4/5 | 0.1250 | 0.250 |
-| 자연적 | −0.0074 | −0.0032 | 0/5 | 0.0625 | 0.250 |
-| 원경 | −0.0192 | −0.0224 | 0/5 | 0.0625 | 0.250 |
+| Angular/geometric | +0.0033 | −0.0042 | 4/5 | 0.2500 | 0.250 |
+| Indoor | +0.0092 | +0.0170 | 4/5 | 0.1250 | 0.250 |
+| Natural | −0.0074 | −0.0032 | 0/5 | 0.0625 | 0.250 |
+| Far away | −0.0192 | −0.0224 | 0/5 | 0.0625 | 0.250 |
 
-생성 OPA 이미지에서 후방 군집이 더 실내 쪽인 참가자가 4명, 전방 군집이 더 자연·원경 쪽인 참가자가 각각 5명이었다. 저자가 사람 평가로 보고한 두 속성 집합과 방향상 대응하지만, 원 논문의 cluster 번호 또는 해부학적 동질성은 확립되지 않았다. 각짐의 평균 차이는 자연 검색과 생성에서 부호도 달랐다. 같은 seed의 대조군 대비 목표 군집의 예측 반응 증가는 후방 +0.411, 전방 +0.481이었다. 상대 군집보다 목표 증가량이 더 컸던 경우는 후방 유도 4/5명, 전방 유도 5/5명이었다.
+For the generated OPA images, the posterior cluster scored higher on the indoor attribute in 4 participants. The anterior cluster scored higher on naturalness and distance in 5 participants for each attribute. These directions agree with the two sets of attributes reported in the authors' human evaluation, while correspondence to the original cluster numbers and anatomical equivalence remain unestablished. The mean difference in angularity had opposite signs for natural retrieval and generation. Predicted target-cluster responses increased relative to the seed-matched baseline by +0.411 for posterior OPA and +0.481 for anterior OPA. Increases were larger for the target than for the other cluster in 4/5 participants for posterior guidance and 5/5 for anterior guidance.
 
-## 무결성 및 산출물
+## Integrity checks and outputs
 
-새 이미지 750장(5명 × 6조건 × 25 seed)을 모두 512×512 RGB PNG로 확인했다. 같은 seed 대조군의 초기 latent SHA-256, 전 이미지의 37,500개 step 기록, 유한한 비영 gradient 보정을 확인했다. CoCa 판정을 기존 75장 조건에도 적용했다. 자연 이미지 24,201개 고유 ID에 대해 5명 합계 26,765행의 결과가 있고, 캐시에서 64비트로 재계산한 ROI 평균과 최대 절대 차이는 0.000002 미만이었다. 5명 × 4범주 × 4개 상위 집합의 적중률은 이미지별 CSV에서 별도로 재계산해 대조했다.
+We verified that all 750 new images (5 participants × 6 conditions × 25 seeds) were 512×512 RGB PNGs. Checks covered the initial latent SHA-256 of the seed-matched baseline, the 37,500 step records across all images, and finite, nonzero gradient corrections. We also applied CoCa classification to the existing set of 75 images. Natural-image results comprise 24,201 unique IDs and 26,765 rows across the 5 participants. The maximum absolute difference from ROI means recomputed from the cache in 64-bit precision was less than 0.000002. We independently recomputed accuracy for the 5 participants × 4 categories × 4 ranked subsets from the image-level CSV and verified agreement.
 
-로컬 `runs/replication/`의 `targets.json`은 생성 전 고정 voxel 열과 OPA 좌표, `natural.csv`·`generated.csv`는 이미지별 점수, `shared_test.csv`는 공유 자연 자극의 예측–측정 비교다. `report/category.csv`, `opa_attributes.csv`, `predicted_gains.csv`, `subject_statistics.json`에서 참가자별 결과 및 검정값을 볼 수 있다. `report/voxel_maps.pdf`에는 5명의 범주 mask, OPA 군집, test Pearson r²가 있다. `report/*_categories.jpg`, `*_OPA.jpg`, `sub-01_FFA_OFA.jpg`는 측정·예측 순위로 구성한 패널이다.
+In the local `runs/replication/` directory, `targets.json` contains the voxel columns and OPA coordinates fixed before generation, `natural.csv` and `generated.csv` contain image-level scores, and `shared_test.csv` compares predicted with measured responses to shared natural stimuli. Participant-level results and statistics are in `report/category.csv`, `opa_attributes.csv`, `predicted_gains.csv`, and `subject_statistics.json`. The `report/voxel_maps.pdf` file contains the category masks, OPA clusters, and test Pearson r² for all 5 participants. The `report/*_categories.jpg`, `*_OPA.jpg`, and `sub-01_FFA_OFA.jpg` files are panels ordered by measured or predicted responses.
 
-## 원 논문 규모로 확장할 경우
+## Estimates for expansion to the original paper's scale
 
-현재 네 broad category와 OPA 두 군집 기준이며, 이 pilot과 같은 ROI·scale·생성기 설정을 유지하는 견적이다.
+These pilot-era estimates cover the four broad categories and the two OPA clusters, assuming the same ROIs, guidance scale, and generation settings as the pilot.
 
-| 범위 | 목표 | 재사용 | 추가 생성 |
+| Scope | Target | Reusable | Additional generations |
 |---|---:|---:|---:|
-| 5명 × 4범주 × 1,000장 | 20,000 | 500 | 19,500 |
-| 5명 × OPA 2군집 × 500장 | 5,000 | 250 | 4,750 |
-| 합계 | **25,000** | **750** | **24,250** |
+| 5 participants × 4 categories × 1,000 images | 20,000 | 500 | 19,500 |
+| 5 participants × 2 OPA clusters × 500 images | 5,000 | 250 | 4,750 |
+| Total | **25,000** | **750** | **24,250** |
 
-관측된 1장당 평균 GPU 생성 시간은 9.49초(중앙값 9.37초)다. 두 GPU가 균등하게 처리할 때 추가 생성에 31.96시간, 이번 pilot의 실제 두 GPU 처리량(750장에 61.7분, 작업량 불균형 및 자연 이미지 평가 동시 실행 포함)을 적용하면 33.25시간이다. 두 GPU 합계 약 64–67 GPU·시간에 해당한다. 현재 Vast 인스턴스 API에서 확인한 두 장 합산 기본 임대료는 시간당 USD 0.88, 할당 저장공간을 포함한 총요율은 시간당 USD 1.1813이다. 생성에 해당하는 기본 임대료는 약 **USD 28.1–29.3**, 저장공간 포함 경과시간 비용은 **USD 37.7–39.3**이다. 실제 청구액은 당시 요율, 전송량 및 추가 평가 시간에 따라 달라진다. [Vast 과금 항목](https://github.com/vast-ai/docs/blob/main/guides/reference/billing.mdx)
+Generation took 9.49 GPU seconds per image on average (median 9.37 seconds). The additional images were estimated at 31.96 hours across two balanced GPUs, or 33.25 hours at observed throughput (750 images in 61.7 minutes, including workload imbalance and concurrent natural-image evaluation). This is approximately 64–67 GPU-hours. The pilot's Vast API rates for both GPUs were USD 0.88 per hour for base rental and USD 1.1813 per hour with storage. Estimated generation costs were USD 28.1–29.3 for base rental and USD 37.7–39.3 including storage. Actual charges depend on rates, transfer, and evaluation time. [Vast billing components](https://github.com/vast-ai/docs/blob/main/guides/reference/billing.mdx)
 
-위 장수에 FFA–OFA 추가 생성, food, 새 무조건 대조군은 포함하지 않았다. 1,000개 seed 모두에 무조건 대조군을 두려면 기존 25개를 제외한 **975장**을 한 번 추가해 모든 참가자가 공유할 수 있다. 현재 자료에는 별도 FFA/OFA 500장 목표에 호환 가능한 Sub-01의 유도 이미지가 50장 있다. 다섯 참가자에서 그 목표까지 별도로 확장하면 같은 마스크·scale 조건에서 **4,950장**이 추가로 필요하다. γ=130 등 생성 설정을 바꾸면 기존 γ=100 표본을 같은 조건으로 합산할 수 없다. 이번 실행은 25-seed pilot에서 종료했다.
+The counts above exclude additional FFA–OFA generation, Food, and new unconditional baselines. To provide unconditional baselines for all 1,000 seeds, **975 additional images** beyond the existing 25 could be generated once and shared across participants. Existing data contain 50 guided images from Sub-01 compatible with a separate target of 500 images for each FFA/OFA condition. Extending that target separately to all five participants would require **4,950 additional images** under the same mask and guidance settings. Changing the generation settings, for example to γ=130, would preclude pooling the existing γ=100 samples under the same condition. This run ended at the 25-seed pilot.
