@@ -1,24 +1,38 @@
 # Voxel selection sensitivity audit
 
-The audit varies the voxel set for fixed readouts. Published support M intersects finite, nonzero mean GLMsingle R² with laion-general and excludes retinotopic EVC. The released R² uses sessions containing test trials. I is the independent functional-localizer mask, and S selects voxels by training-repeat reliability. Comparisons on I ∩ M and S ∩ M retain the original support restriction. The audit does not estimate bias for a model fitted and evaluated on an independent target grid. [Frozen protocol](protocol.md)
+The published voxel set uses mean GLMsingle R² from sessions containing test trials. This audit asks how much the reported results depend on which voxels are averaged for the existing readouts. Bias for a model trained and evaluated on a fully independent grid would require a separate fit. [Frozen protocol](protocol.md)
 
-## Results
+## Voxel sets
 
-Encoder results cover 65 runs. The summaries weight folds equally within each participant and participants equally in group means. Intervals are descriptive 95% t intervals.
+| Set | Definition |
+|---|---|
+| M | Published support, intersecting finite, nonzero mean GLMsingle R² with laion-general and excluding retinotopic EVC |
+| I | Independent functional-localizer mask |
+| S | Split-specific selection by training-repeat reliability |
 
-Within I ∩ M, the Cluster−Random mean difference was −0.0845 for Pearson r² and −0.1156 for fixed-prediction R². Primary measured OOD H3 changed from +0.275 on M to +0.357 on the training-reliable voxels with the original cluster assignments. Paper-scale Table 1 mean directions held across mask variants. The full-fLoc comparison changes only natural-image ranks. The audit uses the same generated images throughout.
+Both I ∩ M and S ∩ M are subsets of the published support. They measure sensitivity within already fitted encoder columns. [Mask coverage](coverage.csv) · [GLMsingle provenance](provenance.csv)
+
+## Encoder scores
+
+The encoder audit covers 65 runs. Group summaries weight folds equally within participant and participants equally. Intervals are descriptive 95% t intervals. On I ∩ M, Cluster minus Random was −0.0845 for Pearson r² and −0.1156 for fixed-prediction R².
 
 [Encoder folds](encoder_folds.csv) · [Participants](encoder_participants.csv) · [Group means and intervals](encoder_group.csv) · [Split contrasts](encoder_split_contrasts.csv)
 
-[OPA measured H3](opa_group.csv) · [Table 1 participant contrasts](table1_participants.csv) · [Table 1 group contrasts](table1_group.csv)
+## Measured OPA and Table 1
 
-[Mask coverage](coverage.csv) · [GLMsingle provenance](provenance.csv) · [OPA fold effects](opa.csv) · [Cluster stability](opa_stability.csv)
+Primary measured OOD H3 rose from +0.275 on M to +0.357 on training-reliable voxels with the original cluster assignments. [OPA measured H3](opa_group.csv) · [OPA fold effects](opa.csv) · [Cluster stability](opa_stability.csv)
 
-The five `sub-*_selection.npz` files store Boolean masks in C order on M ∪ I. Rows of `chosen` follow `audit.RUNS`. `model` marks checkpoint columns.
+Paper-scale Table 1 mean directions held across mask variants. The full-fLoc comparison reranked the natural images alone. All comparisons used the same generated images. [Table 1 participant contrasts](table1_participants.csv) · [Table 1 group contrasts](table1_group.csv)
+
+## Saved masks
+
+The five `sub-*_selection.npz` files store Boolean masks in C order on M ∪ I. The rows of `chosen` follow `audit.RUNS`, and `model` marks checkpoint columns.
 
 ## Replay
 
-From the repository root in braindive, reuse the existing LAION-fMRI releases, epoch-100 readouts, fold scores and caches, replication labels, and Table 1 scores. OPA inputs are in `references/opa_methods/results/` and `references/submission_audit/results/participants.csv`. The Table 1 reference is `references/generation_audit/paper_scale/participants.csv`. The replay used Python 3.12.16, laion-fmri 0.2.0, PyTorch 2.15.0, NumPy 2.5.5, pandas 3.1.1, and SciPy 1.18.1.
+Run from the repository root in braindive with the existing LAION-fMRI releases, epoch-100 readouts, fold scores and caches, replication labels, and Table 1 scores. Use the OPA inputs in `references/opa_methods/results/` and `references/submission_audit/results/participants.csv`, and the Table 1 reference in `references/generation_audit/paper_scale/participants.csv`.
+
+The archived replay used Python 3.12.16, laion-fmri 0.2.0, PyTorch 2.15.0, NumPy 2.5.5, pandas 3.1.1, and SciPy 1.18.1.
 
 ```bash
 audit_src=references/voxel_selection_audit
@@ -35,9 +49,15 @@ OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 "$audit_python" -B "$audit_work/summari
   /path/to/archived/replication.npz /path/to/archived/generated.npz
 ```
 
-To rebuild masks and response summaries in a fresh scratch directory, run `"$audit_python" -B "$audit_work/audit.py" --workers 3`. To rebuild cached inference, run `"$audit_python" -B "$audit_work/inference.py" replication "$audit_work/replication.npz"` and the same command with `generated "$audit_work/generated.npz"`. Both inference commands use CUDA on existing images.
+To rebuild the masks and response summaries in a fresh scratch directory, run the audit below using the variables from the setup above. The two inference commands use CUDA on existing images.
 
-Private replay inputs remain local. Verify committed assets from this directory with `sha256sum -c SHA256SUMS`.
+```bash
+"$audit_python" -B "$audit_work/audit.py" --workers 3
+"$audit_python" -B "$audit_work/inference.py" replication "$audit_work/replication.npz"
+"$audit_python" -B "$audit_work/inference.py" generated "$audit_work/generated.npz"
+```
+
+Verify committed assets from this directory with `sha256sum -c SHA256SUMS`. The private replay inputs are local archives.
 
 | Local archive | SHA-256 |
 | --- | --- |

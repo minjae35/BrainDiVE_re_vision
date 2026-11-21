@@ -1,6 +1,8 @@
 # Table 1 generation preflight
 
-On 19 November 2026 (UTC), CPU checks verified the planned pool and input identities. This preflight generated 0 images. The prospective protocol was frozen at `81613d2b02d1ccedd9c7683a471438d4f1e312ba`. [Protocol](protocol.md) · [First GPU jobs](launch.md)
+The 19 November 2026 (UTC) CPU preflight verified the planned pool and input identities, with 0 images generated. The protocol was frozen at `81613d2b02d1ccedd9c7683a471438d4f1e312ba`. [Protocol](protocol.md) · [First GPU jobs](launch.md)
+
+## Seed coverage
 
 | Per participant, within each broad target | Reuse at γ=100 | Add at γ=100 | Add at γ=130 |
 |---|---:|---:|---:|
@@ -8,17 +10,30 @@ On 19 November 2026 (UTC), CPU checks verified the planned pool and input identi
 | Body, word (each) | seeds 0–99 | 0 | 0–999 |
 | Across the five participants | 1,250 | 750 | 20,000 |
 
-## Input checks
+## Archived inputs
 
-The 1,250 archived RGB PNGs decoded at 512 × 512 with complete finite 50-step traces. All 12 frozen input hashes passed, including the five epoch-100 readouts. Reconstructed masks matched all 20 broad ROI columns in order. Each natural table contains 5,353 images, including 641 shared test images. The 1,000 distinct latents have shape (1,4,64,64), drawn on CPU in FP32 and cast to FP16. All historical records matched their regenerated seed digest. At γ=130 the first 100 seeds are a slice of the 1,000-candidate pool. Each new key samples once with the explicit latent and reset device generator. Cross-runtime pixel identity was not tested. [Historical hashes](frozen_inputs.sha256)
+- All 1,250 archived RGB PNGs decoded at 512 × 512 and had complete, finite 50-step traces.
+- All 12 frozen input hashes passed, including the five epoch-100 readouts. Reconstructed masks matched the saved column order for all 20 broad ROIs.
+- Each natural table contained 5,353 images, including 641 shared test images.
+- All historical records matched their regenerated seed digest. The 1,000 distinct latents have shape (1,4,64,64) and were drawn on CPU in FP32, then cast to FP16.
 
-The audit checked SD snapshot `4e63672c`, timm ViT-B/16 `fbadfdd1`, CoCa ViT-L/14 `74207cb7`, 14 model/config/tokenizer files, and upstream sources at `1a42c6e2`. SD and the backbone loaded offline on CPU. The worker retains FP16 SD, batch one, DPM-Solver++ order 2 with midpoint, linspace, epsilon prediction and lower-order final, 50 steps, SAG .75, empty prompt, CFG 0, and timm 1.0.31. The gated original weights lack a byte-for-byte comparison. [Model hashes](model_inputs.sha256)
+At γ = 130, the first 100 seeds form the nested subset of the 1,000-candidate pool. Each new key uses one draw with the explicit latent and reset device generator. The preflight checked latent identity. Cross-runtime pixel identity remains untested. [Historical hashes](frozen_inputs.sha256)
+
+## Model and sampler
+
+We checked SD snapshot `4e63672c`, timm ViT-B/16 `fbadfdd1`, CoCa ViT-L/14 `74207cb7`, 14 model/config/tokenizer files, and upstream sources at `1a42c6e2`. SD and the backbone loaded offline on CPU. The gated original weights remain outside the byte-level check. [Model hashes](model_inputs.sha256)
+
+The worker uses FP16 SD with batch size one and timm 1.0.31. DPM-Solver++ uses order 2, midpoint, linspace, epsilon prediction, lower-order final, and 50 steps. SAG is .75 and text CFG is 0 with an empty prompt.
 
 ## Launch checks
 
-Both RTX 4090 GPUs were available. Disk had 611 GiB free on container storage (`workspace_is_volume=false`). At the observed $1.1813116 per instance-hour, the balanced estimate was 54.11 GPU-hours, 27.06 elapsed hours, and $31.96. With 20% allowance, this was 32.47 hours and $38.35. Payload was estimated at 8.58 GB, or 10.29 GB with headroom, before transfers, retries, and ancillary storage.
+Both RTX 4090 GPUs were available, and container storage had 611 GiB free (`workspace_is_volume=false`). At $1.1813116 per instance-hour, the balanced estimate was 54.11 GPU-hours, 27.06 elapsed hours, and $31.96. A 20% allowance raised elapsed time to 32.47 hours and cost to $38.35. The 8.58 GB payload estimate rose to 10.29 GB with headroom, before transfers, retries, and ancillary storage.
 
-Each shard enumerates 10,375 keys under `runs/table1_20750/` and takes an exclusive lock. It publishes completions atomically after image, identity, and trace checks, verifies old records before reuse, and preserves failed attempts. CPU fixtures exercised interruption, retry, corruption, and skip paths. An end-to-end GPU check followed separately. Use `--worker 0` and `--worker 1` in separate tmux panes with `CUDA_VISIBLE_DEVICES=0` and `1`, respectively, offline Hub access, and fresh logs. The frozen protocol specifies scoring, missing slots, and resampling.
+Each shard enumerates 10,375 keys under `runs/table1_20750/` and takes an exclusive lock. Completions are published atomically after the image, identity, and trace pass validation. The worker checks old records before reuse and preserves failed attempts. CPU fixtures covered interruption, retry, corruption, and skip paths. End-to-end GPU validation followed in the launch check linked above.
+
+Use `--worker 0` and `--worker 1` in separate tmux panes, with `CUDA_VISIBLE_DEVICES=0` and `1`, respectively. Keep Hub access offline and use fresh logs. The frozen protocol specifies scoring, missing slots, and resampling.
+
+Run the CPU preflight from the checkout root.
 
 ```sh
 HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES='' /venv/braindive/bin/python -B -m laion_pipeline.table1_generation

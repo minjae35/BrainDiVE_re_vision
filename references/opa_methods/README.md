@@ -1,12 +1,23 @@
 # Held-out OPA contrasts by official split
 
-The expanded Tau analysis found a positive measured OPA interaction in all five participants. Cluster effects changed sign, and no participant had enough eligible images in all five folds. The full Method 2 estimate is unavailable. These analyses were specified after the original OOD result and are exploratory. [Specification](specification.md) · [Original H3 plan](../submission_audit/analysis-plan.md)
+The measured OPA interaction was positive in all five participants for the expanded Tau set. For Cluster, effects varied in sign and every participant had a fold below the minimum image count, leaving the Method 2 estimate unavailable. We specified these exploratory analyses after the original OOD result. [Specification](specification.md) · [Original H3 plan](../submission_audit/analysis-plan.md)
 
-## Definition and inference
+## H3 and image eligibility
 
-H3 is the measured posterior−anterior OPA beta difference for indoor-cued images minus the same difference for outdoor-nature-cued images. We averaged repeats using normalization fit to training trials, gave images equal weight within each cue, and required ≥5 held-out images per arm. Shared images require whole-word matches in at least two of five human captions. The expanded scope adds participant-unique images requiring matches in at least two of three captions. Both exclude images with both cues or neither. Regular pools contain 1,121 shared and 4,712 unique images per participant.
+H3 compares measured OPA responses. For each cue group, compute the posterior minus anterior mean beta, then subtract the outdoor-nature difference from the indoor difference. We normalized betas using training trials, averaged repeats, weighted images equally within each cue, and required at least five held-out images per arm.
 
-For each split, we verified official IDs against disjoint train/test caches and used its fixed epoch-100 checkpoint. Two vMF components were fit to normalized 512-dimensional readout weights within the independent place-localized OPA parcel (z>2) on the higher-visual encoder axis. The lower native RAS centroid y defines posterior. Test responses and captions did not inform subdivision. The old masks were not reused across overlapping training sets. Their training had included 940–951 Tau, 465–1,284 Cluster, and 930–955 Random test images per applicable fold, versus 0 for OOD. [Caption labels](results/caption_index.csv.gz) · [Test indices](results/test_index.csv.gz) · [Fold effects and simple effects](results/folds.csv) · [Voxel memberships](results/masks.csv.gz)
+| Image source | Cue rule |
+|---|---|
+| Shared images | Whole-word matches in at least two of five human captions |
+| Participant-unique images, added in the expanded scope | Matches in at least two of three captions |
+
+Both scopes require exactly one cue. The regular pools contain 1,121 shared and 4,712 unique images per participant. [Caption labels](results/caption_index.csv.gz) · [Test indices](results/test_index.csv.gz)
+
+## Fit OPA within each split
+
+We verified official IDs against disjoint train and test caches. For each split, we fit two vMF components to normalized 512-dimensional weights from the fixed epoch-100 checkpoint. We used the higher-visual encoder columns in the independently place-localized OPA parcel at z > 2. The cluster with lower centroid y in native RAS was called posterior. The fit and labels used readout weights and coordinates, with captions reserved for scoring the test contrast.
+
+The replication partition's training images overlapped with 940–951 Tau, 465–1,284 Cluster, and 930–955 Random test images per applicable fold. Those splits use their own masks. The 371 OOD images had 0 overlap, allowing both a replication-mask comparison and a separate refit. [Fold effects and simple effects](results/folds.csv) · [Voxel memberships](results/masks.csv.gz)
 
 ## Results
 
@@ -18,19 +29,31 @@ For each split, we verified official IDs against disjoint train/test caches and 
 | 3 · OOD, full-pool training mask | Refit from 5,833 training images. Same 23 test images and five participants, all positive. | +0.277 [0.188, 0.366] |
 | Random benchmark | Shared: 10/25 eligible. Expanded: 25/25 eligible, all five participant means positive. | Expanded +0.111 [0.054, 0.168] |
 
-Random and Cluster require all five folds per participant before averaging. Expanded Tau and refit OOD both gave exact p=.0625, Holm p=.3125. The Holm family comprises two Tau scopes, two Cluster scopes, and one OOD refit, with missing slots set to 1 for adjustment only. Random is descriptive. The original OOD test (exact p=.0625, Holm p=.1875) belongs to the earlier H1–H3 family. Five participants give 32 sign assignments and a minimum two-sided exact p of .0625. [Participant effects](results/participants.csv) · [Group estimates](results/group.csv)
+### Tau and OOD
 
-Expanded Cluster had 14 positive and 6 negative eligible folds (−.217 to +.263). Each participant had at least one negative fold and an ineligible fold with only two or three indoor images. The five eligible shared-only folds were positive. An available-case average would select folds by stimulus composition and is not the planned Method 2 result. The shared-only Tau effects were +.148 to +.438 across four estimable cells. Expanded Tau mean simple effects were +.102 posterior and −.057 anterior. Effects need not have opposite signs within each participant.
+Shared-only Tau effects ranged from +.148 to +.438 across the four estimable cells. In expanded Tau, the mean indoor-minus-outdoor-nature effect was +.102 in posterior OPA and −.057 in anterior OPA. Those group means allow different patterns within individuals.
+
+Expanded Tau and refit OOD each gave exact p = .0625 and Holm p = .3125. The correction covers two Tau scopes, two Cluster scopes, and one OOD refit. Missing slots enter the correction as p = 1 only. Random is descriptive. The original OOD test belongs to the earlier H1–H3 family (exact p = .0625, Holm p = .1875). Five participants give 32 sign assignments and a minimum two-sided exact p of .0625. [Participant effects](results/participants.csv) · [Group estimates](results/group.csv)
+
+### Cluster fold coverage
+
+Random and Cluster require all five folds per participant. In expanded Cluster, 14 eligible folds were positive and 6 were negative (−.217 to +.263). Every participant had at least one negative fold and an ineligible fold with two or three indoor images. The five eligible shared-only folds were positive. Averaging only eligible folds would select them by stimulus composition and change the Method 2 estimand.
 
 ![Held-out H3 effects and image counts by participant, scope and split](results/fold_support.png)
 
 Gray cells fail the minimum image count. Cluster numbers identify participant-specific folds. [Vector PDF](results/fold_support.pdf)
 
-## Stability and interpretation
+## Stability of the clusters
 
-Across 12 partitions per participant, ARI versus the replication partition ranged from .815 to .986. The within-person median pairwise ARIs ranged from .881 to .963, using 66 pairs per person. Bilateral y ordering follows the naming rule. The within-hemisphere gap for left Sub-07 was only 0.39–0.88 mm. Shared training images, participants, parent parcels, and backbone limit the independence of these partitions. Stability demonstrates repeatable voxel groupings without establishing NSD homology or generalization of their functional contrasts. [Stability](results/stability.csv) · [Pairwise comparisons](results/pairs.csv)
+Across 12 partitions per participant, ARI against the replication partition ranged from .815 to .986. Within-person median pairwise ARIs ranged from .881 to .963 across 66 pairs per person. The naming rule guarantees bilateral y ordering. Within the left hemisphere of Sub-07 the gap was only 0.39–0.88 mm.
 
-Across 371 OOD images, no image had both explicit enclosure and natural/built labels, so all four crossed cells were empty. No image had both location and depth labels. Only one of the 23 H3 images had a far cue and none had a near cue. The coarse curator subtypes with both H3 classes covered 16/23 images across three subtypes. Earlier adjustment for distance mentions and pixel descriptors left a positive mean (+.243). Enclosure, naturalness, distance, and layout remain confounded. Repeat reliability also varies (Sub-07 selected-image split-half r=.151). Independent annotations could check stimulus support on the same images, while matched groups or new data would be needed for stronger mechanistic claims. [OOD support](results/ood_support.csv) · [Robustness and repeat reliability](../opa_robustness/README.md)
+Shared training images, participants, parent parcels, and backbone limit the independence of the partitions. The ARIs quantify repeatability of voxel grouping within this setup. NSD homology and functional generalization require separate evidence. [Stability](results/stability.csv) · [Pairwise comparisons](results/pairs.csv)
+
+## OOD cue coverage
+
+Among 371 OOD images, all four enclosure-by-naturalness cells were empty under the explicit caption rules. The location-by-depth cells were also empty. Of the 23 H3 images, one had a far cue and zero had a near cue. Three coarse curator subtypes contained both H3 classes and covered 16/23 images.
+
+An earlier adjustment for distance mentions and pixel descriptors left a positive mean (+.243). Enclosure, naturalness, distance, and layout remain confounded. Repeat reliability varies by participant (Sub-07 selected-image split-half r = .151). Independent annotations could check coverage on the same images. Matched groups or new data would be needed to test the mechanism. [OOD support](results/ood_support.csv) · [Robustness and repeat reliability](../opa_robustness/README.md)
 
 ## Replay
 

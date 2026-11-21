@@ -1,5 +1,15 @@
 # Exploratory cross-encoder ranking check
 
-Specified after seeing the finite-pool results and before computing the four broad-category independent rankings. Use all archived broad candidates at γ=100. Evaluate each PNG with the four other participants’ epoch-100 readouts and their corresponding broad ROI columns. Keep the guide’s archived natural comparator and every CoCa label fixed, changing only the generated-image ordering. Rank each evaluator’s target response within guide and target, average ordinal ranks equally, then select the original top fraction (ties by seed throughout). Report selected-set overlap and CoCa accuracy before and after reranking, per guide and target. This probes dependence of Table 1 on the ranker.
+We wrote this plan after seeing the candidate-pool results and before computing the independent rankings for the four broad categories. The question is how much Table 1 depends on the encoder used to rank generated images.
 
-For seeds 0–24 only, subtract each evaluator’s response to the matching unconditional PNG from its response to the guided PNG. Relative selectivity is the target gain minus the mean of the three other gains after dividing each ROI gain by its own evaluator’s SD of measured ROI means on the 641 shared natural test images. Report descriptive directions across evaluators and equal-weight guide means. Twenty crossed guide–evaluator pairs reuse five people. No new population test. No baseline extrapolation to seeds 25–99. Shared backbone, training corpus and lack of measured responses to generated stimuli still apply.
+## Rerank the archive
+
+1. For every archived broad PNG at γ = 100, score the corresponding ROI with each of the four other participants' epoch-100 readouts.
+2. Within each guide and target, rank each evaluator's target predictions and average the ordinal ranks equally. Keep the original top fraction, breaking ties by seed throughout. Use the archived natural comparator and CoCa labels.
+3. Report the selected-set overlap and CoCa accuracy before and after reranking for each guide and target.
+
+## Matched-baseline gains
+
+For seeds 0–24, subtract each evaluator's predicted response to the matching unconditional PNG from its response to the guided PNG. Standardize each ROI gain by the evaluator's SD of measured ROI means on the 641 shared natural test images. Relative selectivity is the standardized target gain minus the mean of the three standardized off-target gains.
+
+Report directions across evaluators and equal-weight guide means descriptively. The twenty crossed guide–evaluator pairs reuse five people. For seeds 25–99, report ranks only. The readouts share a backbone and training corpus, and their responses to generated stimuli are predictions.

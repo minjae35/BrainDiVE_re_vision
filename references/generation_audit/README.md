@@ -1,18 +1,37 @@
 # Candidate-pool sensitivity before the paper-scale Table 1 experiment
 
-This audit uses the γ=100 archive with 25 face/scene candidates and 100 body/text candidates per participant. Scene had the clearest CoCa gain, face had a positive but seed-sensitive gain, and body/text did not reproduce the original positive mean gains. Body changed sign under alternative sampling and natural retrieval. [Subsequent paper-scale experiment](paper_scale/results.md)
+In the γ = 100 archive, the scene advantage in CoCa accuracy held when we sampled fewer candidates. The face advantage depended more on the seeds. The full-pool body and text means were negative, and the body mean changed sign with alternative sampling and natural retrieval. [Subsequent paper-scale experiment](paper_scale/results.md)
 
 ## Comparison with BrainDiVE
 
-The paper used 1,000 candidates per broad target and 500 per FFA, OFA, Food, or OPA cluster. Our earlier narrow targets each had 25 candidates per participant. The broad archive contains 1,250 images across five independent LAION-fMRI participants. Twenty-five candidates yield a 3/25 top subset (12%), so one image changes individual accuracy by 33.3 points. For 100 candidates, one selected image changes the top-decile accuracy by 10 points. Food is a possible CoCa class but was not a guiding target because no independent localizer was available.
+### Candidate counts
 
-We used SD 2.1-base, 512² images, 50 DPM-Solver++ steps (second order, midpoint, linspace, lower-order final, epsilon prediction), SAG .75, and an empty prompt with text CFG 0. The pinned community weights and runtime are not byte-verified against the original. Our γ=100 uses eligible higher-visual indices only. The paper's nominal γ=130 used a denominator that included some zero-gradient early-visual voxels. Matching the nominal scale cannot equate the realized gradients. Initial noise used shared integer seeds drawn on CPU in FP32 and cast to FP16. Original private seed lists are unavailable. [Original paper and supplement](https://arxiv.org/pdf/2306.03089) · [Pipeline](../../laion_pipeline/guidance.py)
+| Target | BrainDiVE candidates | LAION-fMRI archive per participant |
+|---|---:|---:|
+| Broad face and place | 1,000 each | 25 each |
+| Broad body and word | 1,000 each | 100 each |
 
-Generated images were ranked by mean guiding-encoder prediction and natural images by measured mean target beta. The same CoCa ViT-L/14 classifier (`laion2b_s13b_b90k`) chooses the winning prompt among 37 across five classes. The primary natural subset is 54 of 5,353 images. The frozen epoch-100 LAION readouts use 4,712 unique training and 641 shared test images, localized ROIs on the encoder support, and interpolated z>2. Original NSD t cutoffs and LAION z cutoffs are not calibrated to one another.
+The broad archive has 1,250 images from five independent LAION-fMRI participants. Rounding up the top 10% gives 3/25 images (12%) in face and place, so one hit changes a participant's accuracy by 33.3 points. At 100 candidates, one hit changes accuracy by 10 points.
+
+For the earlier narrow targets we used 25 candidates per participant and target. The paper used 500 each for FFA, OFA, Food, and the OPA clusters. Food remained a CoCa class, and a guidance arm would have required an independent food localizer.
+
+### Generator and guidance scale
+
+We used SD 2.1-base at 512² with 50 DPM-Solver++ steps (second order, midpoint, linspace, lower-order final, epsilon prediction), SAG .75, an empty prompt, and text CFG 0. The community weights and runtime were pinned locally. Byte-level equivalence with the original remains unverified.
+
+Our γ = 100 averages over eligible higher-visual indices. The denominator for the paper's nominal γ = 130 included some early-visual voxels with zero gradients, so the same nominal scale can yield different realized gradients. We used shared integer seeds to draw noise on CPU in FP32, then cast it to FP16. The original seed lists were private. [Original paper and supplement](https://arxiv.org/pdf/2306.03089) · [Pipeline](../../laion_pipeline/guidance.py)
+
+### Image ranking and classification
+
+We ranked generated images by the guiding encoder's mean prediction and natural images by mean measured beta in the target. The primary natural subset kept 54 of 5,353 images. For both sets, CoCa ViT-L/14 (`laion2b_s13b_b90k`) assigned the class of the highest-scoring prompt among 37 prompts over five classes.
+
+The frozen epoch-100 readouts use 4,712 unique training images and 641 shared test images. The target ROIs use the encoder support and interpolated localizer z > 2. The NSD t and LAION z cutoffs are on different scales, with no calibration between them.
 
 ## Candidate and retrieval sensitivity
 
-We reproduced all 20 participant–category cells, uniformly drew common seeds without replacement, reranked within each draw, and kept the ceiling of 10%. The natural benchmark was fixed. Values are percentage-point gains over natural retrieval, averaged equally across participants. Bracketed subset ranges are empirical 2.5th–97.5th percentiles of 20,000 draws from the archived pools.
+We reproduced all 20 participant–category cells. For each subset, we drew common seeds uniformly without replacement, reranked the candidates within that draw, and kept the top 10%, rounded up. We held the natural benchmark fixed.
+
+The table gives percentage-point gains over natural retrieval, with participants weighted equally. Subset ranges are the empirical 2.5th–97.5th percentiles of 20,000 draws from the archived pools.
 
 | Candidate rule | Face | Place | Body | Word |
 |---|---:|---:|---:|---:|
@@ -22,13 +41,17 @@ We reproduced all 20 participant–category cells, uniformly drew common seeds w
 | 25 of 100, retain 3, central range | full pool | full pool | [−25.9, +20.7] | [−28.9, +4.4] |
 | Delete one matched seed from full pool, exact min/max | [+23.7, +30.4] | [+41.1, +41.1] | [−9.3, −5.3] | [−12.2, −8.2] |
 
-At 25 of 100 candidates, body and word had positive means in 50.8% and 9.8% of draws, respectively. Deleting one seed preserved all group signs, while several participant signs changed. The four full-pool group p-values were .125, .0625, .6875, and .5625 (Holm .375, .25, 1, 1). Seed resampling leaves the biological sample size unchanged.
+With 25 of 100 candidates, the mean was positive in 50.8% of body draws and 9.8% of word draws. Deleting one seed changed some individual signs and preserved all four group signs. In table order, the full-pool p-values were .125, .0625, .6875, and .5625 (Holm .375, .25, 1, 1). The participant sample stays fixed during seed resampling.
 
-Restricting natural retrieval to the 641 held-out shared LAION images retained seven per person and gave gains of +22.9, +51.4, +22.6, and −5.1 points. On body, generated accuracy stayed at 54.0% while natural accuracy fell from 59.3% to 31.4%. This exploratory comparison changes the number and composition of the selected images. It does not isolate leakage. With 1,000 candidates, one hit would change top-decile accuracy by one point. Archived subsampling cannot predict the effect of γ=130 or the accuracy of future candidates. [Subsets](results/subsets.csv) · [Disjoint blocks](results/blocks.csv) · [Natural and deletion checks](results/benchmarks.csv)
+### Held-out natural images
+
+Restricting retrieval to the 641 shared held-out images kept seven per participant. Gains were +22.9, +51.4, +22.6, and −5.1 points in table order. For body, natural accuracy fell from 59.3% to 31.4%, with generated accuracy fixed at 54.0%. The comparison changes both the number and composition of natural images, so it cannot isolate leakage.
+
+At 1,000 candidates, one hit changes top-decile accuracy by one point. The archived draws describe sensitivity within the available pools. A new run is needed to estimate how γ = 130 or new candidates change accuracy. [Subsets](results/subsets.csv) · [Disjoint blocks](results/blocks.csv) · [Natural and deletion checks](results/benchmarks.csv)
 
 ## Independent reranking
 
-We scored the 1,250 archived guided images and 25 matched baseline images with all five frozen encoders. Self-scores agreed within .001. The independent ranking averages ordinal ranks across the other four encoders within each guide. CoCa labels, retained fractions, and natural retrieval stay fixed.
+We scored the 1,250 archived guided images and 25 matched baseline images with all five frozen encoders. Scores from the original guiding encoder agreed with the saved values within .001. For each guide, we reranked generated images by the mean ordinal rank from the other four encoders. We used the original CoCa labels, retained fractions, and natural retrieval.
 
 | Broad target | Self-ranked gain (points) | Other-encoder-ranked gain (points) | Shared selected images, mean per guide | Independent target gain vs baseline | Independent relative gain |
 |---|---:|---:|---:|---:|---:|
@@ -37,13 +60,34 @@ We scored the 1,250 archived guided images and 25 matched baseline images with a
 | Body | −5.3 | −1.3 | 6.6/10 | +.718 | +2.117 |
 | Word | −10.2 | −2.2 | 6.0/10 | +.378 | +1.476 |
 
-The last two columns use the 25 matched seeds. Relative gain subtracts the mean off-target change from the target change after standardizing each by its evaluator-specific measured response SD. Both effects were positive in all 20 pairs for each broad target. The separate FFA/OFA comparisons found positive target gains in 20/20 pairs for both regions and positive relative selectivity in 11/20 for FFA and 20/20 for OFA. Top-five overlaps with independent encoders averaged 3.25/5 and 2.25/5, respectively. These are model predictions. CoCa is an automated endpoint. Shared LAION-family pretraining and unknown image overlap limit independence. No human judgments or fMRI on generated stimuli were collected. [Ranking plan](ranking_plan.md) · [Broad rankings](transfer/rankings.csv) · [Broad gains](transfer/pairs.csv) · [FFA/OFA overlap](results/face_rank_overlap.csv)
+### Gains over matched baselines
 
-## Replay and historical budget
+The last two columns use the 25 matched seeds. For relative gain, we standardized each change by the evaluator-specific measured response SD, then subtracted the mean off-target change from the target change. Both gains were positive in all 20 guide–evaluator pairs for each broad target.
 
-Run from the repository root with `/venv/braindive/bin/python -B -m laion_pipeline.candidate_audit NEW_DIRECTORY` (existing parent required). `/venv/braindive/bin/python -B references/generation_audit/check_runs.py` verifies the private archive and narrow-ROI ranking. For CPU cross-encoder scoring of existing PNGs, set `HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=8` and run `/venv/braindive/bin/python -B -m laion_pipeline.candidate_transfer NEW_DIRECTORY`.
+For FFA and OFA, both target gains were positive in 20/20 pairs. Relative selectivity was positive in 11/20 for FFA and 20/20 for OFA. The guiding encoder and independent encoders shared an average of 3.25/5 and 2.25/5 top images, respectively.
 
-The selected prospective design added 20,750 images (750 at γ=100, 20,000 at γ=130). The nested 100-seed comparison separates pool size from scale at the specified settings. A guidance-by-size interaction would require the full crossed design. The historical budget used 9.388 seconds and 413,352 bytes per broad image/record, a $1.1813/hour two-GPU rate, and up to 20% scheduling allowance. The selected design estimated 54.1 GPU-hours, 27.1–32.5 elapsed hours, USD 32.0–38.4, and 8.58 GB before headroom. [Frozen protocol](protocol.md) · [Preflight](preflight.md)
+The endpoints are encoder predictions and automated CoCa labels. Shared LAION-family pretraining and unknown image overlap limit independence. Human judgments and measured responses to the generated stimuli remain unobserved. [Ranking plan](ranking_plan.md) · [Broad rankings](transfer/rankings.csv) · [Broad gains](transfer/pairs.csv) · [FFA/OFA overlap](results/face_rank_overlap.csv)
+
+## Replay
+
+Run from the repository root and pick a new output directory under an existing parent.
+
+```sh
+/venv/braindive/bin/python -B -m laion_pipeline.candidate_audit NEW_DIRECTORY
+/venv/braindive/bin/python -B references/generation_audit/check_runs.py
+```
+
+The second command verifies the private archive and narrow-ROI ranking. To score the existing PNGs with the other encoders on CPU, use a separate output directory.
+
+```sh
+HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=8 /venv/braindive/bin/python -B -m laion_pipeline.candidate_transfer NEW_DIRECTORY
+```
+
+## Paper-scale design and budget
+
+The selected design added 20,750 images, with 750 at γ = 100 and 20,000 at γ = 130. Matching the first 100 seeds compares guidance scales at fixed pool size. At γ = 130, the first 100 are also a subset of the 1,000-candidate pool, allowing a pool-size comparison at fixed guidance. A guidance-by-size interaction would require the full crossed design.
+
+The budget assumed 9.388 seconds and 413,352 bytes per broad image and record, $1.1813/hour for two GPUs, and up to 20% scheduling allowance. The estimate was 54.1 GPU-hours, 27.1–32.5 elapsed hours, USD 32.0–38.4, and 8.58 GB before headroom. [Frozen protocol](protocol.md) · [Preflight](preflight.md)
 
 [Inventory check](check_runs.py) · [Epoch-fixed original Table 1 analogue](../submission_audit/results/table1.csv) · [Target and relative responses](../readiness/data/encoder_pairs.csv) · [Existing H3 results](../opa_methods/README.md) · [Retinotopy evidence](../opa_retinotopy/README.md) · [Prior instance-rate and throughput record](../replication-results.md)
 

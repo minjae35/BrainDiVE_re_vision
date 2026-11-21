@@ -1,28 +1,42 @@
 # Precision mapping and the BrainDiVE ROI definitions
 
-The 2026-11-19 audit recovered all five participants' existing FFA, OFA, and OPA columns and the 60 official splits. Food remains unevaluated. The release does not justify changing the original checkpoints, ROIs, or generalization results. The Methods should specify the grid used to threshold the localizer maps.
+The 2026-11-19 audit recovered the existing FFA, OFA, and OPA columns for all five participants and verified all 60 official splits. The relevant Methods detail is the order of operations. We thresholded on the resampled beta grid. The alternative order changes voxel membership and was evaluated separately for H3.
 
 ## Release and coverage
 
-Official release history dates precision mapping to November 4 and the package merge to November 5. November 18 was the communicated announcement date. The installed loader and upstream matched `0.2.0 @ cf5f97404f654410db75964210cefe5fa04f9d77` across 104 Python and split files. The November 17 installation predates Sub-01 training artifacts, but individual run configs did not record the commit. The update separates 5 main participants from 7 mapping participants and adds map and localizer API access. Sub-04 and Sub-08 lack main image-viewing sessions, trial betas, 1.8 mm derivatives, and the object localizer, so they do not increase the current encoder or H3 sample. [Release history](https://laion-fmri.hebartlab.com/release-history.html) · [Environment](../readiness/requirements-analysis.txt)
+Precision mapping was released November 4, merged into the package November 5, and announced November 18. The installed loader and upstream matched `0.2.0 @ cf5f97404f654410db75964210cefe5fa04f9d77` across 104 Python and split files. The November 17 installation predates the Sub-01 training artifacts. Individual run configs lack the loader commit. [Release history](https://laion-fmri.hebartlab.com/release-history.html) · [Environment](../readiness/requirements-analysis.txt)
 
-The five fLoc targets are faces, bodies, places, objects, and characters. Run-level maps and public ROI listings have no independent food contrast. Objects versus scrambled and food labels on images measure different properties from neural food selectivity. Original Fig. 7, Table 3, and Mean5 remain unavailable here. [fLoc design](https://laion-fmri.hebartlab.com/localizers.html)
+The update adds map and localizer API access and distinguishes 5 main participants from 7 mapping participants. Sub-04 and Sub-08 lack the main image-viewing sessions, trial betas, 1.8 mm derivatives, and the object localizer. Encoder and H3 analyses therefore still use five participants.
+
+### Food target
+
+The five fLoc targets are faces, bodies, places, objects, and characters. The run-level maps and public ROI listings contain no independent food contrast. The objects-versus-scrambled contrast and stimulus food labels are different measurements from neural food selectivity. The food-dependent Fig. 7, Table 3, and Mean5 comparisons are unavailable. [fLoc design](https://laion-fmri.hebartlab.com/localizers.html)
 
 ## Alignment and threshold order
 
-Local MD5s matched S3 ETags for 40 compressed masks/maps. The master metadata and stimulus HDF5 contained 25,052 entries. We verified trial-to-beta and image mappings across 5 participants × 30 sessions (31,856 trials per participant), and native coordinates matched within 0.000052 mm at grid corners. The checks covered headers, indices, and masks. Whole-beta remote rehashing and checkpoint inference were outside this audit. All 60 split caches and epoch-100 widths matched, with disjoint names within each split. Similar images and shared pretraining exposure remain possible. The original columns intersect the relevant fLoc parcels and contrast mask with finite nonzero rsquare, laiongeneral, and the exclusion of EVC. Combined FFA uses FFA1 ∪ FFA2. Broad category masks use parcel unions.
+We checked headers, indices, and masks. Local MD5s matched S3 ETags for 40 compressed masks and maps. The master metadata and stimulus HDF5 contained 25,052 entries. Trial-to-beta and image mappings matched across 5 participants × 30 sessions (31,856 trials per participant). Native coordinates agreed within 0.000052 mm at grid corners. The audit checked alignment without remote rehashing of the full betas or checkpoint inference.
 
-The 1.8 mm z maps use trilinear interpolation of the 1.5 mm GLM maps. A threshold of 2 on the resampled grid has a descriptive interpretation. In an exploratory comparison, thresholding the source grid at >2 and transferring the binary mask by nearest neighbors changed every region. Dice was .8520–.9195 for FFA and .8851–.9469 for OFA. The [later H3 sensitivity analysis](../opa_threshold/protocol.md) used these alternative masks. The localizer is independent of the main task, while common voxel support incorporates GLMsingle-based masks from the main experiment. [Voxel overlaps](mask_overlap.csv) · [Validation code](check_inputs.py)
+All 60 split caches matched the epoch-100 output widths, with disjoint names within each split. Visually similar images and shared pretraining exposure are still possible. The original columns intersect the fLoc parcels and contrast mask with finite nonzero rsquare in laiongeneral, excluding EVC. FFA combines FFA1 ∪ FFA2, and broad category masks use parcel unions.
+
+### Threshold the resampled map
+
+The 1.8 mm z maps use trilinear interpolation of the 1.5 mm GLM maps. Applying the cutoff of 2 to the interpolated values is descriptive. In the exploratory comparison we applied > 2 on the source grid first and sampled the binary mask by nearest neighbor. Every ROI changed, with Dice of .8520–.9195 for FFA and .8851–.9469 for OFA. The later H3 sensitivity analysis used these masks. [Voxel overlaps](mask_overlap.csv) · [Validation code](check_inputs.py) · [H3 threshold-order analysis](../opa_threshold/protocol.md)
 
 > We intersected participant-specific localizer parcels with a cutoff of 2 on the localizer contrast maps resampled to the 1.778-mm beta grid and restricted them to the encoder voxel set. The cutoff on these interpolated values is descriptive. The localizer was acquired separately, whereas the common voxel support included a main-experiment visual-responsiveness mask.
 
 ## Image labels and H3
 
-As of November 19 the audit found no new public Image Labels files, codebook, or rater records. The master metadata, free-text captions, and shared-image segmentation do not provide independent labels for enclosure, naturalness, distance, or layout. A later label release would need verification of IDs, coverage, annotator provenance, agreement, crossed cell counts, and common support before linking to fMRI. Annotation of the same stimuli checks measurement validity.
+As of November 19, we found no new public Image Labels files, codebook, or rater records. The available master metadata, captions, and shared-image segmentations leave enclosure, naturalness, distance, and layout without independent labels. A later release would need checks for IDs, coverage, annotator provenance, agreement, crossed cell counts, and common support before linking labels to fMRI. Annotation on these same stimuli would check measurement validity.
 
-Primary OOD H3 used 11 indoor and 12 outdoor-nature images out of 371, with +0.275 [0.189, 0.361], 5/5 positive, exact p=.0625, Holm p=.1875. The explicit cue screen found 0 images jointly labeled for enclosure and natural/built. Method 2 had 14 positive, 6 negative, and 5 unavailable folds out of 25, with the complete mean unavailable. Mapping leaves the original estimands and sample sizes unchanged. [Measured H3](../opa_robustness/README.md) · [Fold support](../opa_methods/README.md)
+Primary OOD H3 used 11 indoor and 12 outdoor-nature images out of 371. The estimate was +0.275 [0.189, 0.361], positive in 5/5 participants (exact p = .0625, Holm p = .1875). The explicit cue screen found 0 images with both enclosure and natural/built labels. Method 2 had 14 positive, 6 negative, and 5 unavailable folds out of 25, leaving the complete-grid mean unavailable. The maps document the existing mask definitions and five-participant analyses. [Measured H3](../opa_robustness/README.md) · [Fold support](../opa_methods/README.md)
 
-From the repository root, run `PYTHONPATH=. /venv/braindive/bin/python -B references/precision_mapping_audit/check_inputs.py`. CSV is written to standard output.
+## Replay
+
+Run from the repository root. The command writes CSV to standard output.
+
+```sh
+PYTHONPATH=. /venv/braindive/bin/python -B references/precision_mapping_audit/check_inputs.py
+```
 
 [Existing checkpoint and evaluation vector checks](../../laion_pipeline/roi_generalization.py) · [Comparison of outcome measures](../submission_audit/README.md) · [Existing generation ROI definitions](../../laion_pipeline/replication.py) · [Existing H3 cluster definitions](../../laion_pipeline/opa_methods.py)
 

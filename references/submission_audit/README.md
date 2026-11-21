@@ -1,16 +1,26 @@
 # BrainDiVE replication fidelity on LAION-fMRI
 
-The replication tests BrainDiVE on an independent cohort and dataset. Its endpoints are CoCa category accuracy for generated images, transfer to held-out encoders, and fMRI contrasts for viewed stimuli. The observer choices in original Tables 2 and 4 remain unmeasured. Food and Mean5 were not evaluated because LAION-fMRI lacks a validated independent food localizer. [Paper and supplement](https://arxiv.org/pdf/2306.03089) · [Replication design](../replication-protocol.md) · [Human-rating proposal](review-response.md)
+We tested BrainDiVE in a new cohort and dataset using CoCa category accuracy, transfer to held-out encoders, and measured fMRI contrasts on viewed stimuli. Observer choices from original Tables 2 and 4 remain unmeasured. Food and Mean5 require an independent food localizer, which was unavailable in LAION-fMRI. [Paper and supplement](https://arxiv.org/pdf/2306.03089) · [Replication design](../replication-protocol.md) · [Human-rating proposal](review-response.md)
 
 ## Comparison with the original study
 
-The encoder uses frozen LAION-2B ViT-B/16, normalized 512-dimensional features, linear voxel readouts, MSE, AdamW, an exponential learning-rate schedule, and 100 epochs. The LAION-fMRI replication uses 4,712 unique training and 641 shared test images per participant, versus roughly 9,000/1,000 for NSD. It estimates normalization from training trials and reports Pearson r² separately from 1−SSE/SST for fixed predictions. Original Figure S.19 does not resolve equivalence of those metrics, and the full spatial-gradient movies were not reproduced.
+### Encoder
 
-The generation setup follows SD 2.1-base, 512 px, 50-step DPM-Solver++, SAG 0.75, an empty prompt, and the gradient of the mean target prediction. The pilot used γ=100 versus the paper's γ=130. The community weights were not byte-verified against the original, effective gradients were not calibrated, and NSD t thresholds (typically t>2, t>5 for FFA/OFA visualization and evaluation) differ from the fLoc z>2 and encoder-axis intersection here. Food classifier labels or generic ventral atlas parcels do not validate a food-selective ROI. [Official implementation](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37) · [Generation code](../../laion_pipeline/guidance.py)
+We trained linear voxel readouts on normalized 512-dimensional features from frozen LAION-2B ViT-B/16. The loss was MSE, with AdamW, an exponential learning-rate schedule, and 100 epochs. Each LAION-fMRI participant contributed 4,712 unique training images and 641 shared test images. NSD used roughly 9,000 and 1,000, respectively.
+
+Normalization used training trials. We report Pearson r² and 1 − SSE/SST on fixed predictions separately. Their equivalence is unresolved by original Fig. S.19. The full spatial-gradient movies remain outside the replicated outputs.
+
+### Generation and masks
+
+We generated 512 px images with SD 2.1-base, 50 DPM-Solver++ steps, SAG 0.75, and an empty prompt. The guidance gradient comes from the mean target prediction. The pilot used γ = 100 and the paper used γ = 130. Byte-level equivalence of the community weights and calibration of the effective gradients remain unverified.
+
+The LAION-fMRI targets intersect fLoc z > 2 with the encoder axis. NSD typically used t > 2 and specified t > 5 for FFA/OFA visualization and evaluation. A food-selective ROI needs a functional contrast beyond image classifier labels or generic ventral atlas parcels. [Official implementation](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37) · [Generation code](../../laion_pipeline/guidance.py)
 
 ## Table 1 pilot and 100-seed follow-up
 
-Natural images were ranked by measured beta, generated images by guiding-encoder prediction. We reranked 20 participant–category cells using CoCa ViT-L/14 and the highest cosine among the original 37 prompts. The top 10% retained 3/25 images for face and scene and 10/100 for body and text. The natural top 1% retained 54/5,353. The effects below are percentage points (generated minus natural), averaged over 5 participants. Original participants are unpaired with this cohort.
+We ranked natural images by measured beta and generated images by the guiding encoder's prediction. Across 20 participant–category cells, CoCa ViT-L/14 assigned the category of the highest-cosine prompt among the original 37. The generated top 10% kept 3/25 images for face and scene and 10/100 for body and text. The natural top 1% kept 54/5,353 images.
+
+Effects are percentage points (generated minus natural), averaged over 5 participants. Comparisons to the original cohort are unpaired.
 
 | Category | All natural | Natural top 2% | Natural top 1% | Generated top 20% | Generated top 10% | 10%−1% | Holm p |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -19,15 +29,25 @@ Natural images were ranked by measured beta, generated images by guiding-encoder
 | Body | 33.3 | 56.9 | 59.3 | 57.0 | 54.0 | −5.3 | 1.000 |
 | Text | 20.9 | 53.9 | 62.2 | 52.0 | 52.0 | −10.2 | 1.000 |
 
-Face and scene reproduced the original direction. Body and text did not show a positive mean generation advantage in this comparison. None was Holm-significant. One selected face or scene image changes individual accuracy by 33.3 points. The [participant scores and denominators](results/table1.csv) and the [later paper-scale comparison](../generation_audit/paper_scale/results.md) describe separate candidate pools.
+Face and scene followed the original direction. For body and text, the ranked generated sets had lower mean accuracy than the ranked natural sets. All four Holm-adjusted p-values exceeded .05. One selected face or scene image changes individual accuracy by 33.3 points. The later paper-scale comparison uses a different candidate pool. [Participant scores and denominators](results/table1.csv) · [Paper-scale comparison](../generation_audit/paper_scale/results.md)
 
-For FFA/OFA, all 20/20 independent encoder pairs showed target gains for each direction. Relative selectivity was positive for OFA in 20/20 and FFA in 11/20. Across all seeds, the CoCa contrasts for realistic faces and abstract face shapes agreed with the original claim in 5/5 participants for each attribute, falling to 2/5 each on the top five. The 20 model pairs reuse the same five people. Original Table 2 asks about animals and abstract shapes or lines more broadly and reports human responses. NeuroGen was not evaluated. For OPA, normalized-weight partitions were recoverable, while shared anatomy, original cluster identities, and full observer-rated semantic differences remain unverified. Angularity reversed direction between generated and naturally retrieved images (Holm p=0.25 for all four generated attributes).
+## FFA/OFA transfer and OPA image content
+
+Target gains were positive in 20/20 guide–evaluator pairs for FFA and OFA. Relative selectivity was positive in 20/20 pairs for OFA and 11/20 for FFA. The 20 pairs reuse the same five people.
+
+Across all seeds, CoCa contrasts for realistic faces and abstract face shapes followed the original direction in 5/5 participants for each attribute. That fell to 2/5 for each on the top five. Original Table 2 used observer responses and asked about animals and abstract shapes or lines more broadly. NeuroGen remains unevaluated.
+
+For OPA, we recovered the normalized-weight partitions. Angularity changed sign between generated and retrieved images (Holm p = 0.25 for all four generated attributes). Shared anatomy, correspondence with the original clusters, and observer-rated semantic differences remain unverified.
 
 ## Measured fMRI
 
-The prespecified secondary analysis uses 1,492 shared images and selects groups with whole-word cues in at least 2 of 5 human captions. Images qualifying for both or neither group are excluded. Each side requires at least 5 images. Betas come from official held-out caches, and the 4,712 unique images used to define the OPA clusters exclude the shared stimuli. NSD denotes source images viewed by the same LAION-fMRI participants.
+The prespecified secondary analysis used 1,492 shared images. For each comparison, we kept images with exactly one cue and required whole-word matches in at least 2 of 5 human captions and at least 5 images per group. Betas come from official held-out caches. The 4,712 unique images used to define the OPA clusters were disjoint from the shared stimuli. NSD in the table denotes source images viewed by the same LAION-fMRI participants.
 
-H1 contrasts face−scene across face and place cues. H2 contrasts FFA−OFA across face and abstract-shape cues. H3 contrasts posterior−anterior OPA across indoor and outdoor-nature cues. Values below are image counts, group interaction [95% pointwise CI], and Holm p in that order. [Analysis plan](analysis-plan.md)
+- H1 compares face minus scene responses on face-cued and place-cued images.
+- H2 compares FFA minus OFA responses on face-cued and abstract-shape-cued images.
+- H3 compares posterior minus anterior OPA responses on indoor-cued and outdoor-nature-cued images.
+
+The cells give image counts, group interaction [95% pointwise CI], and Holm p. [Analysis plan](analysis-plan.md)
 
 | Stimulus source | H1 Face versus scene | H2 FFA–OFA | H3 OPA |
 |---|---|---|---|
@@ -36,9 +56,13 @@ H1 contrasts face−scene across face and place cues. H2 contrasts FFA−OFA acr
 | NSD 240 images | 6/48, +0.800 [0.695, 0.904], .5625 | 6/0, estimate unavailable | 23/8, +0.245 [0.114, 0.375], .5625 |
 | THINGSplus 240 images | 0/8, estimate unavailable | 0/2, estimate unavailable | 7/2, estimate unavailable |
 
-OOD H3 was positive in all participants. Mean indoor-minus-nature simple effects were +0.103 posterior and −0.171 anterior, with both negative in Sub-01. H2 was estimable only in LAION, with 3/5 agreeing in direction. The primary OOD family has 3 slots and the reference family has 9. Unavailable cells enter Holm adjustment only as p=1. With 32 exact sign assignments, the minimum two-sided p is .0625. The unadjusted t intervals do not imply significance under that test. Caption groups do not isolate realism, distance, naturalness, or other correlated visual properties. [Participants and simple effects](results/participants.csv) · [Contrasts and exclusions](results/contrasts.csv)
+OOD H3 was positive in all participants. Mean indoor-minus-nature effects were +0.103 in posterior OPA and −0.171 in anterior OPA, with both negative in Sub-01. H2 was estimable only in LAION, where 3/5 participants agreed in direction.
 
-LAION-natural and the encoder/CoCa weights draw from the LAION-2B family. Disjoint fMRI split IDs cannot rule out pretraining overlap, and exact exposure is unknown. The human-caption labels and measured betas do not use model predictions. H3 still depends on model-defined cluster membership.
+The primary OOD family has 3 slots and the reference family has 9. Unavailable cells enter Holm adjustment as p = 1 only. The exact test uses 32 sign assignments, with a minimum two-sided p of .0625. The unadjusted t intervals use a different reference distribution. [Participants and simple effects](results/participants.csv) · [Contrasts and exclusions](results/contrasts.csv)
+
+### Stimulus and model overlap
+
+Realism, distance, naturalness, and other visual properties can vary together across caption groups. LAION-natural and the encoder and CoCa weights draw from the LAION-2B family. Disjoint fMRI split IDs leave pretraining exposure unresolved. H3 uses human captions and measured betas within clusters defined by the model.
 
 ## Replay
 

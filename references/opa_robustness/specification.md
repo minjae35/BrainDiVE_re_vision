@@ -1,10 +1,29 @@
 # Exploratory checks of the archived OPA interaction
 
-The H1–H3 analysis and estimates are known. All checks here were specified after seeing H3, before examining their results. Retain the earlier eligibility floor (5 in each exclusive class), OOD primary family and two-sided decision rule. No new confirmatory tests. Read frozen masks and existing measurements only.
+We specified these exploratory checks after seeing H3 and before examining the sensitivity results. Use the frozen masks and existing measurements. The earlier analysis retains its five-image floor in each exclusive class, its primary OOD family, and its two-sided decision rule.
 
-* Reconstruct H3 by source and participant. For OOD remove each participant or each eligible image (jointly across all five observers), in turn, with unchanged class definitions. Vary required human-caption mentions through 1, 2, 3, 4, 5 of five, keeping the same two dictionaries and exclusion rules. Archive image identifiers, labels, counts and all estimates including nonestimable cells.
-* Use 10,000 bootstrap samples stratified by cue class, with the same resampled image indices for each participant. Obtain percentile intervals per subject and for the fixed-five average. Separately retain the t interval across participants for fixed images. Across sources report H3 group t intervals and individual points; do not rank nonestimable sources.
-* OOD anatomy: native RAS x sign for lateral OPA; left-only, right-only, equal-weight hemispheres. Compare bilateral H3 with 1,000 deterministic random equal-voxel-count draws without replacement per cluster and person. Record mask and checkpoint hashes, disjoint training IDs, partition coverage and membership recomputed from weights alone.
-* Reconstruct the 4 OOD repetitions from GLMsingle. Alternate chronological presentations (1+3 versus 2+4); report both half effects and between-half Pearson r for the posterior-minus-anterior response over the 371 and over the 23 selected stimuli, with no reliability correction of H3. Compare session train-standardized outcomes with unscaled TYPED betas and session train-mean-centered betas. Respect voxelwise missing data before regional averaging. No weighting or excluding participants by reliability.
-* OOD confounds: archive pre-existing curator subtype, caption fraction mentioning distance (distant, distance, far, horizon, panoramic, panorama), and displayed image luminance, RMS contrast and mean neighboring-pixel absolute luminance difference after resize to 128 square. Model the group indicator with these four standardized continuous controls, reporting participant-wise adjusted coefficients, design rank and class overlap. Separately estimate an equal-subtype contrast within curator subtypes containing both classes; list cells. Naturalness is built into the outdoor definition. Tabulate the independent caption words natural, nature, wilderness, wild versus manmade, artificial, urban (a proxy from the same descriptions). No claim of orthogonal manipulation or causal adjustment. No exemplars.
-* Enumerate all 32 sign assignments independently and cross-check family-wise Holm using a separate implementation. All descriptive uncertainty estimates keep participants, stimuli and voxels distinct. Pseudorandom seed 20261119; results are conditional on the sampling schemes.
+## Participants, images, and caption thresholds
+
+Reconstruct H3 by source and participant. On OOD, remove each participant in turn, then remove each eligible image in turn jointly for all five participants. Keep class definitions fixed. Repeat with required mentions of 1, 2, 3, 4, and 5 of five human captions, using the same two dictionaries and exclusions. Archive IDs, labels, counts, and all estimates, marking nonestimable cells.
+
+Draw 10,000 bootstrap samples stratified by cue class with common image indices across participants. Report percentile intervals per person and for the fixed-five mean. For fixed images, report the participant t interval. Show individual points and group t intervals for estimable sources.
+
+## Anatomy, repeats, and normalization
+
+Use native RAS x sign to identify hemisphere in lateral OPA. Compare left-only, right-only, and equally weighted hemispheres. Compare bilateral H3 with 1,000 deterministic draws of equal voxel counts without replacement per cluster and participant. Record mask and checkpoint hashes, disjoint training IDs, partition coverage, and membership recomputed from weights alone.
+
+Reconstruct the 4 OOD repetitions from GLMsingle and split chronologically into presentations 1+3 and 2+4. Report both H3 effects and the between-half Pearson r for posterior minus anterior responses across all 371 images and the 23 selected images. Use the correlations descriptively.
+
+Compare the session train-standardized outcome with unscaled TYPED and session train-mean-centered betas. Account for voxelwise missing data before averaging by region. Weight participants equally regardless of repeat reliability.
+
+## Stimulus composition
+
+Archive the existing curator subtype and the fraction of captions mentioning distant, distance, far, horizon, panoramic, or panorama. Resize images to 128 square pixels and record displayed luminance, RMS contrast, and mean neighboring-pixel absolute luminance difference.
+
+Fit the group indicator with the four standardized continuous covariates. Report participant-wise adjusted coefficients, design rank, and common support. Compute an equal-weight mean over curator subtypes with both classes and list the cell counts.
+
+Naturalness is part of the outdoor group definition. Tabulate natural, nature, wilderness, and wild versus manmade, artificial, and urban as additional proxies from the same captions. Use the full eligible sets. These comparisons are descriptive and leave stimulus attributes confounded.
+
+## Numerical checks
+
+Enumerate all 32 sign assignments and cross-check family-wise Holm with a separate implementation. Keep participants, images, and voxels distinct in the uncertainty estimates. Use pseudorandom seed 20261119. Results are conditional on the sampling schemes.

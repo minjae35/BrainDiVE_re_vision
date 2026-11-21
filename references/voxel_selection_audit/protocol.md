@@ -1,18 +1,45 @@
 # Voxel selection sensitivity of the frozen BrainDiVE readouts
 
-This exploratory protocol was fixed after the prior audit and before computing alternative scores. No fitted coefficient, stimulus label, caption rule, generated PNG, or original analysis file changes. The five people are the analysis units. The audit estimates the effect of changing the averaging set on the existing outputs and evaluates functional-localizer coverage. It cannot estimate the bias of a model fitted and evaluated on an entirely independent target grid.
+We fixed this exploratory protocol after the prior audit and before computing alternative scores. It measures coverage in independent localizers and sensitivity to the voxel set used to average existing outputs. Use the archived readouts, labels, caption rules, images, and original analyses. The five participants are the sampling units. Estimating bias on an independent target grid would require fitting and evaluating a model on that grid.
 
 ## Fixed voxel sets
 
-- **Published support M.** On the T1w 1.778-mm beta grid, finite nonzero released mean GLMsingle R² intersected with the released laion-general parcel, excluding retinotopic EVC. Reproduce existing column order and original ROI assignments. Inspect each released R2mean sidecar and count per-fold test trials in its listed source sessions. Recompute a 30-main-session finite-nonzero support as a provenance sensitivity. Both versions use test trials.
-- **Independent fLoc regions I.** Use the released Face, Place, Body, Character, FFA, OFA, OPA, PPA, MPA, EBA, FBA, VWFA1 and VWFA2 parcels with their original 1.778-mm category contrast z > 2. FFA is FFA1 ∪ FFA2. Keep the independently defined EVC exclusion. Use no laion-general or aggregate GLMsingle R² in defining I. The broad visual comparison is the union of the four category masks. Report I, I ∩ M, and the reasons for exclusions. I ∩ M gives the portion estimable from existing readouts. The original thresholded category targets already equal this intersection, so they give an identity check. Use exactly the published contrast values and grid.
-- **Training repeat reliability S.** For every run, z-score each session using only its train trials. In chronological order, alternate each training image's trial occurrences into two halves. Average each half per image and compute voxel-wise Pearson r across images with both halves. Fix r ≥ .20, with at least 30 paired finite image responses and nondegenerate train-session scale. Apply the same rule throughout. Define this rule on M ∪ I and report coverage both before and after intersecting with M. Compute effects on M and on each original category or parcel ROI within M, with and without the S restriction. S is split-specific and depends on no held-out beta values after the released single-trial estimates. The released GLMsingle nuisance/HRF/ridge fit can still couple trials before this step. S ∩ M is a sensitivity analysis of existing columns.
+### Published support (M)
 
-For Encoder metrics use voxel-wise Pearson r² and 1 − SSE/SST for fixed predictions. Verify Generalization vectors against the saved fold results and re-infer the 641 shared test images for each replication readout. Archive run-level ROI and participant summaries for all 65 runs. Use equal-weight folds within person and equal-weight people. Compare split effects within the fixed fLoc common support as a composition control. For the split-specific S report paired changes within run and descriptive participant intervals. Treat score changes within each frozen run as changes in the voxel mean. Train and test distributions also vary across official split models. No new significance threshold is used.
+On the T1w 1.778-mm beta grid, intersect finite, nonzero released mean GLMsingle R² with the released laion-general parcel and exclude retinotopic EVC. Reproduce the existing column order and original ROI assignments. Inspect each released R2mean sidecar and count per-fold test trials in its listed source sessions. Recompute finite, nonzero support using only the 30 main sessions as a provenance check. Both definitions include test trials.
 
-## OPA and Table 1
+### Independent fLoc regions (I)
 
-- Reuse the archived H3 caption labels, scopes and five-image-per-arm rule. For each official fold restrict the already frozen posterior/anterior clusters to S and separately reapply the original normalized-weight clustering to the S-restricted OPA. Orient by centroid y. Use replication-trained clusters and replication training selection for primary OOD, and fold-local clusters and training selection for the separate official-fold endpoints. Preserve missing folds and require all five for the Random or Cluster family average. Evaluate measured betas. The full fLoc OPA outside M lacks trained weights, so its weight-based H3 is unavailable. As an explicitly different anatomical comparator, split the full independent OPA by lower vs higher native y using its median in each hemisphere. Apply these same spatial assignments within M and across all available independent OPA voxels. Hold the image contrasts and normalization constant. Report train-defined coverage, missingness and results for the changed anatomical estimand separately.
-- For Table 1, preserve all saved PNGs, labels and seeds. Recompute guide ranks and measured natural ranks for the replication-training S restriction in the matched fLoc target, using the same ranked fractions and tie rules. Recompute the three frozen contrasts descriptively. Separately hold all image generation and guide ranks fixed and replace only the natural ranking by the full independent fLoc target. Use original 5,353-image natural pool and cached CoCa labels. The full fLoc natural/OPA measured analyses retain coordinates with nondegenerate finite training stats in every session. If any such selected coordinate has a missing averaged evaluated response, report the full-mask endpoint unavailable. Report counts. Newly trained guidance and the images it would produce lie outside this audit.
+Use the released Face, Place, Body, Character, FFA, OFA, OPA, PPA, MPA, EBA, FBA, VWFA1 and VWFA2 parcels with their original 1.778-mm category contrasts at z > 2. FFA is FFA1 ∪ FFA2. Keep the independently defined EVC exclusion. I uses the published localizer values and grid, independently of laion-general and aggregate GLMsingle R². The broad visual mask is the union of the four category masks.
 
-Report complete five-person descriptive t intervals where interpretable. Exclude no results by effect size or direction. This is a sensitivity analysis of known results, including measurements on fixed independent regions and analyses conditional on already-fitted columns.
+Report I, the subset I ∩ M available to the existing readouts, and the reasons for voxel exclusions. The original thresholded category targets equal I ∩ M and provide an identity check.
+
+### Training-repeat reliability (S)
+
+1. In each run, z-score each session using its training trials.
+2. For each training image, alternate chronological trials into two halves and average each half. Across images with both halves, compute voxel-wise Pearson r.
+3. Keep r ≥ .20 with at least 30 paired finite image responses and nondegenerate training-session scale. Apply this rule on M ∪ I and report coverage before and after intersecting with M.
+
+Compute effects on M and on each original category or parcel ROI within M, with and without the S restriction. Selection uses training betas from the released single-trial estimates. GLMsingle's nuisance, HRF, and ridge fits can couple trials upstream, and S ∩ M still inherits the published support.
+
+## Encoder scores
+
+Use voxel-wise Pearson r² and 1 − SSE/SST for fixed predictions. Verify generalization vectors against the saved folds and run inference again on the 641 shared test images for each replication readout. Archive ROI and participant summaries for all 65 runs, weighting folds equally within participant and participants equally.
+
+Compare split effects within fixed fLoc common support to check mask composition. For S, report paired changes within run and descriptive participant intervals. Within a frozen run, the change is in the voxel mean. Across official splits, training and test distributions also vary. Report the comparisons descriptively.
+
+## Measured OPA (H3)
+
+Reuse the archived caption labels, scopes, and five-image-per-arm rule. For each official fold, compare two procedures on measured betas. First restrict the frozen posterior and anterior clusters to S. Then refit the original normalized-weight clustering on S-restricted OPA and orient by centroid y.
+
+Use replication-trained clusters and replication training selection for primary OOD. Use fold-local clusters and training selection for the official-fold endpoints. Preserve missing folds and require all five for a Random or Cluster family average.
+
+Weight-based H3 is unavailable for the full independent OPA because voxels outside M lack trained weights. For an anatomical comparison, split the independent OPA at its median native y in each hemisphere. Apply the same spatial labels within M and across all available independent OPA voxels. Use the same image contrasts and normalization. Report train-defined coverage, missingness, and this anatomical contrast separately.
+
+## Table 1 ranks
+
+Use the saved PNGs, labels, and seeds. On the replication-training S restriction in each matched fLoc target, recompute guide ranks and measured natural ranks with the original fractions and tie rules. Recompute the three frozen contrasts descriptively. For the full independent fLoc comparison, rerank only natural images and keep the original guide ranks. Use the archived 5,353-image natural pool and cached CoCa labels.
+
+For full-fLoc natural ranking and OPA measurement, retain coordinates with finite, nondegenerate training statistics in every session. Report counts. Mark the full-mask endpoint unavailable if any included coordinate lacks an averaged response for evaluation.
+
+Report all estimates, with descriptive t intervals for complete five-person comparisons where interpretable. The analyses use fixed measurements and existing readouts.

@@ -1,22 +1,25 @@
 # LAION-fMRI BrainDiVE replication protocol
 
-This protocol was fixed before generating the broad-category and OPA images. Reference: Luo et al., arXiv:2306.03089, sections 4 and 7–15, including Appendix §15 on prompt classification.
+We fixed this protocol before generating the broad-category and OPA images. It follows Luo et al. (arXiv:2306.03089, sections 4 and 7–15), with prompt classification from Appendix §15.
 
-- **Paper PDF SHA-256:** `76bbf9944563e154ddfdf45e9c4947b9f65057af105e24b0e8ef46d82a8b98b7`
-- **Original code:** `aluo-x/BrainDiVE@1a42c6e`
+| Source | Pinned version |
+|---|---|
+| Paper PDF SHA-256 | `76bbf9944563e154ddfdf45e9c4947b9f65057af105e24b0e8ef46d82a8b98b7` |
+| Original code | `aluo-x/BrainDiVE@1a42c6e` |
 
 ## 1. Encoders and target voxels
 
-- **Encoders:** Existing replication epoch-100 readouts for sub-01, 03, 05, 06, and 07.
-- **Category masks:** Intersect each subject's higher-visual axis with the union of the released face, place, body, or character parcels and the corresponding independent volumetric localizer at z > 2. Character is the word-target analogue.
-- **Food:** Retain food as a possible classifier response, but omit food-guided generation because no validated food localizer is available.
+Use the existing epoch-100 replication readouts for sub-01, 03, 05, 06, and 07. For each category, take the union of the released parcels and intersect it with the participant's higher-visual voxel axis and the corresponding independent volumetric localizer at z > 2.
+
+The parcel categories are face, place, body, and character, with character serving as the analogue of the original word target. Food remains a possible classifier response. The generated set omits food because a validated localizer was unavailable.
 
 ## 2. OPA clustering
 
-- **Voxel selection:** Intersect the OPA parcel with place z > 2 on the same axis.
-- **Clustering:** Fit two equally weighted von Mises–Fisher components to unit-normalized, 512-dimensional readout weight rows, excluding the bias. Use common concentration 64, 32 initializations with RNG seed 0, and at most 200 EM iterations. Retain the maximum-log-likelihood fit and assign voxels by maximum posterior.
-- **Anatomical labels:** Order clusters by increasing centroid y in native T1w RAS millimetres (posterior, then anterior). Coordinates determine the labels only, not cluster membership.
-- **Checks before generation:** Record cluster membership, coordinates, voxel counts, checkpoint hash, and between-center cosine. Inspect separation along all three anatomical axes. An ordered centroid difference alone does not establish anterior–posterior organization. Do not relabel clusters by image appearance or select participants based on results.
+1. Intersect the OPA parcel with the place localizer at z > 2 on the same voxel axis.
+2. Fit two equally weighted von Mises–Fisher components to the unit-normalized, 512-dimensional readout weight rows, excluding the bias. Use a common concentration of 64, 32 initializations with RNG seed 0, and at most 200 EM iterations. Keep the fit with the highest log likelihood and assign each voxel to the component with the highest posterior probability.
+3. Name the clusters posterior and anterior in order of increasing centroid y in native T1w RAS millimetres. Membership comes from the fit in step 2. Keep those labels and the full participant set when reviewing the images.
+
+Before generation, record membership, coordinates, voxel counts, checkpoint hash, and cosine similarity between the fitted centers. Inspect separation along all three anatomical axes. Centroid ordering sets the names, while anatomical organization requires evidence about how the voxels are distributed.
 
 ## 3. Image generation
 
@@ -30,31 +33,34 @@ Generate matched seeds 0–24 for each subject and target in the reduced-sample 
 | Prompt / CFG | Empty prompt / 0 |
 | Brain guidance scale | 100 (released-code recommendation) |
 
-Reuse unconditional controls with identical noise. A narrow-parcel image can be reused for a broad category only when the complete target mask and generation settings match. Reuse the combined FFA–OFA experiment and the four independent scores.
+Match each guided image to the saved unconditional control with the same noise. Reuse an image from a narrower parcel only if the complete target mask and generation settings match. Use the existing combined FFA–OFA experiment and its four independent scores.
 
 ## 4. Classification and image ranking
 
-- **Classifier:** OpenCLIP CoCa ViT-L/14 LAION-2B, using all 37 Appendix prompts, normalized cosine similarities, and the category of the single highest-scoring prompt for each stimulus.
-- **Generated images:** Rank saved PNGs by predicted target response from the guiding encoder.
-- **Natural images:** Rank by repeat-averaged, train-session-normalized **measured** beta within the same voxel set. Use all images in the replication caches (training and shared test) for descriptive retrieval, independently of checkpoint selection.
-- **Selection:** Report all candidates and the paper's ranked fractions. Round sample counts up; break ties consistently by image ID or seed.
-- **Category comparisons:** Primary: top 10% generated versus top 1% natural classification accuracy. Secondary: top 20% versus top 2%. Also report all-image target hits versus matched-seed unguided controls and predicted target-response gains.
+Score each image against all 37 Appendix prompts with OpenCLIP CoCa ViT-L/14 LAION-2B. Assign the category of the single prompt with the highest normalized cosine similarity.
+
+| Image set | Ranking score |
+|---|---|
+| Generated PNGs | Predicted target response from the guiding encoder |
+| Natural images | Measured beta in the same voxels, averaged over repeats after train-session normalization |
+
+Use the full replication cache (training and shared test images) for descriptive natural retrieval, independently of checkpoint selection. Report all candidates and the paper's ranked fractions. Round counts up and break ties consistently by image ID or seed.
+
+The primary category comparison is classification accuracy for the top 10% generated versus the top 1% natural images. The secondary comparison uses the top 20% and 2%, respectively. For the full generated set, also report target hits against matched-seed unguided controls and predicted target-response gains.
 
 ## 5. Statistical analysis
 
-- **Unit of analysis:** Calculate participant-level effects, then average the five participants equally. Report individual results.
-- **Primary category tests:** Two-sided exact paired sign flips of the five participant differences; Holm correction across the four primary category contrasts.
-- **OPA attributes:** Use all seeds to compare posterior minus anterior cluster responses for four prespecified CoCa cosine contrasts: angular/geometric versus rounded/organic, indoor versus outdoor, natural versus man-made, and distant versus close-up. Apply Holm correction across these four contrasts. Describe measured-beta top-1% natural retrieval per cluster separately.
-- **FFA–OFA transfer:** Distinguish the guiding participant from the four held-out evaluators of the same images.
-- **Scope:** Participants, seeds, and human raters are different sampling units. This protocol includes no new human ratings or fMRI acquisition.
+Compute and report effects for each participant, then average the five participants equally. For the primary category tests, use two-sided exact paired sign flips and apply Holm correction across the four contrasts.
+
+For OPA, use all seeds and compute posterior minus anterior differences in each of the four prespecified CoCa attribute scores below. Apply Holm correction across the four attributes. Report the measured-beta top-1% natural retrieval for each cluster descriptively.
+
+For FFA–OFA transfer, identify the guiding participant and the four held-out participants whose encoders score the same images. Treat participants, seeds, and human raters as distinct sampling units. This protocol uses existing fMRI measurements and automated image scores.
 
 ## 6. Frozen inputs and probe identity
 
-**Five-subject target manifest:** `runs/replication/targets.json`
+The five-subject target manifest is `runs/replication/targets.json` (SHA-256 `3008d72cb8a5e54eee03d478acfdcbd9242529c7ee178047773161042a577fdf`).
 
-**SHA-256:** `3008d72cb8a5e54eee03d478acfdcbd9242529c7ee178047773161042a577fdf`
-
-**CoCa probe:**
+### CoCa probe
 
 | Field | Pinned value |
 |---|---|
@@ -64,7 +70,9 @@ Reuse unconditional controls with identical noise. A narrow-parcel image can be 
 | Hugging Face revision | `74207cb7fde8eafc9864451ebd332fa8e75b150f` |
 | SHA-256 | `73725652298ad76ed2162caffdae96d8653a05d7a29b6281103e4df81d0ff8ea` |
 
-For each OPA attribute, subtract the second prompt's cosine similarity from the first.
+### OPA attribute prompts
+
+For each attribute, subtract the second prompt's cosine similarity from the first.
 
 | Attribute | First prompt | Second prompt |
 |---|---|---|

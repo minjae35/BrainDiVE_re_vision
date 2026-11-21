@@ -1,17 +1,23 @@
 # Retinotopy of the frozen OPA clusters
 
-Posterior OPA had smaller fitted pRF centre SD in every participant and hemisphere. Posterior fits also had higher quality and better coverage. The size contrast persisted after local matching, with a smaller magnitude. The analysis was specified after H3 and is exploratory. [Plan](protocol.md)
+Fitted pRF centre SD was smaller in posterior OPA in every participant and hemisphere. Posterior fits also had higher quality and coverage. The size gap narrowed after matching nearby voxels on paradigm and fit quality. We specified this exploratory analysis after H3. [Plan](protocol.md)
 
-## Data and estimates
+## Map alignment and coverage
 
-The 3,778 voxels in the five frozen replication partitions matched their original native T1w coordinates to 0.000001 mm. The maximum grid-corner displacement was 0.000052 mm. All 65 NIfTIs matched their S3 ETags. The released 1.778-mm maps sample the fitted 1.5-mm DN model by nearest neighbor. The winning paradigm must meet extrapolated R²cv ≥.15 and place its centre within its stimulated field. We compared cluster medians (eccentricity, excitatory Gaussian centre SD, and fit measures) within each hemisphere, then averaged hemispheres within each participant. The lower-field metric is mean −sin(polar angle). [Inputs](results/inputs.csv) · [Official methods](https://laion-fmri.hebartlab.com/retinotopy.html)
+The 3,778 voxels in the five frozen replication partitions matched their original native T1w coordinates to 0.000001 mm. Maximum grid-corner displacement was 0.000052 mm. All 65 NIfTIs matched their S3 ETags.
+
+The released 1.778-mm maps sample the fitted 1.5-mm DN model by nearest neighbor. The winning paradigm needs extrapolated R²cv ≥ .15 and a centre inside its stimulated field. [Inputs](results/inputs.csv) · [Official methods](https://laion-fmri.hebartlab.com/retinotopy.html)
 
 | Frozen cluster | All voxels | No unfiltered DN winner | Fit available, excluded by release filter | Jointly valid | Pooled coverage |
 |---|---:|---:|---:|---:|---:|
 | Posterior | 1,791 | 75 | 272 | 1,444 | 80.6% |
 | Anterior | 1,987 | 298 | 521 | 1,168 | 58.8% |
 
-All 20 participant–hemisphere–cluster cells were estimable (38–253 voxels). Coverage pools voxels. Inferential summaries weight hemispheres and participants equally. Missing DN winners and release-filter exclusions do not distinguish low signal from other fit failures.
+All 20 participant–hemisphere–cluster cells were estimable with 38–253 voxels each. Coverage pools voxels across cells. The two categories of missingness indicate where fits were lost. Their causes could include low signal or other fit failures.
+
+## Posterior minus anterior
+
+We compared cluster medians for eccentricity, excitatory Gaussian centre SD, and fit measures within each hemisphere. The lower-field measure is mean −sin(polar angle). Hemisphere contrasts receive equal weight within participant, and participants receive equal weight in the group summary.
 
 | Outcome | Mean paired difference [pointwise 95% t interval] | Positive participants | Exact two-sided p | Holm p |
 |---|---:|---:|---:|---:|
@@ -23,13 +29,13 @@ All 20 participant–hemisphere–cluster cells were estimable (38–253 voxels)
 
 ![Participant and hemisphere effects](results/contrasts.png)
 
-Points show hemispheres and diamonds the participant averages used for inference. Mean centre SD was 2.52° posterior versus 3.39° anterior. Cross-half prediction scores averaged .410 vs .256, and odd/even correlations .500 vs .349. [Participant effects](results/participants.csv) · [Group results](results/group.csv) · [Vector PDF](results/contrasts.pdf)
+Points show hemispheres and diamonds show the participant averages used for inference. Mean centre SD was 2.52° posterior and 3.39° anterior. Cross-half prediction scores averaged .410 and .256, and odd/even correlations averaged .500 and .349, respectively. [Participant effects](results/participants.csv) · [Group results](results/group.csv) · [Vector PDF](results/contrasts.pdf)
 
 ![Cluster visual-field directions and resultant lengths](results/polar.png)
 
-Polar angles use circular means in visual-field coordinates, with vector length showing concentration. Both clusters were predominantly contralateral. Eccentricity and angular differences were less consistent. [Hemisphere summaries](results/hemispheres.csv) · [Vector PDF](results/polar.pdf)
+Both clusters were predominantly contralateral. Vectors show circular mean direction in visual-field coordinates, with length indicating concentration. Eccentricity and angular differences were less consistent. [Hemisphere summaries](results/hemispheres.csv) · [Vector PDF](results/polar.pdf)
 
-## Sensitivity and scope
+## Matching nearby voxels
 
 | Comparison | Eligible units per hemisphere | Centre SD difference (°) | Eccentricity difference (°) | Lower-field difference |
 |---|---|---:|---:|---:|
@@ -38,9 +44,13 @@ Polar angles use circular means in visual-field coordinates, with vector length 
 | Spatially neighboring pairs | 17–62 pairs | −0.680 | −0.470 | −.033 |
 | Neighbors matched on paradigm and R²cv | 9–46 pairs | −0.646 | −0.357 | −.020 |
 
-Matching within 5.334 mm on winning paradigm and |ΔR²cv| ≤ .05 retained 277 disjoint pairs. The centre SD difference was −0.646° [−1.113, −0.179], negative in every participant mean and nine of ten hemispheres (Sub-05 right +0.014°). Matching changes the sampled voxel population. It does not recover failed fits, control all location effects, or establish pRF test–retest reliability. Quality and missingness differ by cluster. [Matching results](results/comparisons.csv)
+Matching within 5.334 mm on winning paradigm and |ΔR²cv| ≤ .05 retained 277 disjoint pairs. The centre SD difference was −0.646° [−1.113, −0.179], negative in every participant mean and nine of ten hemispheres (Sub-05 right +0.014°). This estimate describes locally matched voxels with valid fits. Fit quality and missingness vary by cluster, and location effects and pRF test–retest reliability remain open. [Matching results](results/comparisons.csv)
 
-The exact tests use five independent participants (minimum two-sided p=.0625). None of the five endpoints survived Holm correction. The pRF runs are separate from the semantic measurements. The analyses share participants, anatomy, and the image-viewing-defined encoder support with retinotopic EVC excluded. The result does not identify the NSD clusters, establish a shared anatomical boundary, or show that spatial scale explains indoor/outdoor selection. Primary measured OOD H3 remains +0.275, exact p=.0625, Holm p=.1875.
+## Scope
+
+The exact tests use five independent participants (minimum two-sided p = .0625). The five endpoints were nonsignificant after Holm correction. pRF mapping and the semantic measurements come from separate runs in the same participants, sharing anatomy and the image-viewing encoder support with retinotopic EVC excluded.
+
+The evidence concerns pRF estimates within these LAION-fMRI partitions. NSD correspondence, a shared anatomical boundary, and a spatial-scale account of indoor/outdoor selectivity would each require further evidence. Primary measured OOD H3 was +0.275 (exact p = .0625, Holm p = .1875).
 
 ## Replay
 
