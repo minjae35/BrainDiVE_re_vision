@@ -1,6 +1,20 @@
-# Prospective BrainDiVE Table 1 comparison
+# BrainDiVE Table 1 at paper scale
 
-Differences are percentage points in CoCa five-way target classification accuracy. Positive values favor the first condition. The 5,353-image natural pool and guiding readouts were frozen before generation.
+The largest gains in the paper-scale comparison were for scene (+36.91 percentage points) and face (+16.50). The body estimate was +3.14 points with an interval spanning zero, and text was −9.22 points. All Holm-adjusted p-values exceeded .05.
+
+## Comparisons
+
+| Contrast | Difference in five-way CoCa accuracy |
+|---|---|
+| `paper_scale` | Top 100/1,000 generated images at γ = 130 minus top 54/5,353 natural images |
+| `guidance_at_100` | Top 10 of the same 100 seeds at γ = 130 minus γ = 100 |
+| `pool_at_130` | Top 100 of 1,000 minus top 10 of the nested first 100, both at γ = 130 |
+
+We ranked generated images by guiding-encoder predictions and broke ties by seed. For natural images, we used measured betas with ties broken by archived lexical image order. The first contrast is primary and the other two are secondary. [Frozen protocol](../protocol.md)
+
+## Participant-level results
+
+Effects are percentage-point differences, with each participant weighted equally.
 
 | Contrast | Target | Mean | 95% participant t interval | Positive / 5 | Exact p | Holm p |
 |---|---|---:|---:|---:|---:|---:|
@@ -17,8 +31,8 @@ Differences are percentage points in CoCa five-way target classification accurac
 | pool_at_130 | body | +2.40 | [-22.07, +26.87] | 3 | 0.8125 | 1.0000 |
 | pool_at_130 | text | +1.00 | [-13.64, +15.64] | 3 | 0.9375 | 1.0000 |
 
-Paper scale compares 100/1,000 generated at γ=130 with 54/5,353 natural images. Guidance compares γ=130 with γ=100 at N=100. Pool size compares N=1,000 with the nested first 100 seeds at γ=130. The latter two families are secondary.
+## Inference
 
-All participant effects and denominators are in participants.csv and tail_counts.csv. Conditional seed intervals and finite-pool variation are in seed_uncertainty.csv and disjoint_blocks.csv. sensitivity.csv separately reports other-encoder reranking and held-out natural retrieval.
+With five participants, the smallest two-sided exact p is .0625. The pointwise t intervals use a different reference distribution. These tests assess group-level effects. Generated and natural images were selected and ranked differently, so a label-shuffling test would need separate justification. Human judgments and fMRI responses to the generated stimuli remain unmeasured. [Statistics guide](https://www.re-vision-initiative.org/statistics)
 
-With five people the minimum two-sided exact sign-flip p is .0625. No four-category Holm family can meet .05. Pointwise t intervals use a different reference distribution. The group tests provide no within-person significance claim. Generated and retrieved images have different source and ranking mechanisms, precluding an unqualified label shuffle. CoCa outcomes do not measure human judgments or fMRI responses to generated stimuli. [Official statistics guide](https://www.re-vision-initiative.org/statistics)
+[Participant scores](participants.csv) · [Denominators](tail_counts.csv) · [Seed uncertainty](seed_uncertainty.csv) · [Disjoint blocks](disjoint_blocks.csv) · [Independent reranking and held-out retrieval](sensitivity.csv)

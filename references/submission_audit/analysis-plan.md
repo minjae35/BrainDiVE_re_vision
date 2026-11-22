@@ -1,10 +1,16 @@
 # Outcome-blind analysis specification
 
-Parent analysis: 84b3336. This is a prospective specification for a secondary analysis of already collected data. Encoder scores and earlier retrieval results are known. The caption partitions and their measured-beta contrasts have not been inspected. Fix the specification in Git before joining the data. Do not tune vocabulary, minimum group sizes, ROI membership or exclusions after unblinding.
+This secondary analysis follows `84b3336` and uses existing measurements. At specification, encoder scores and earlier retrieval results were known. The caption partitions and measured-beta contrasts were still blinded. Fix the vocabulary, minimum group sizes, ROI membership, and exclusions in Git before joining the data.
 
-Use all shared images by source (641 LAION, 240 NSD, 240 THINGSplus, 371 OOD). Each subject contributes one measured, repeat-averaged response per image. Use the held-out test rows of the five official Random folds to cover regular shared images exactly once and the official OOD test rows for OOD. Compare within source. Test images must be absent from the corresponding normalization training IDs and from the replication encoder training IDs that defined the frozen OPA clusters. Use the existing broad face/place, integrated FFA/OFA, and posterior/anterior OPA masks. No encoding scores enter the neural outcomes.
+## Test images and measured betas
 
-Use the public release of *human* image descriptions only. Lowercase, use whole-word case-insensitive matches, count a caption once per concept, require at least two distinct caption indices mentioning the concept. Include all five released human captions per shared image. These indicators reflect what people mention and cannot establish absence or photorealism. No new human ratings. Freeze these lexical indicators:
+Use all shared images within each source (641 LAION, 240 NSD, 240 THINGSplus, 371 OOD). Each participant contributes one measured, repeat-averaged response per image. Use held-out rows from the five official Random folds to cover regular shared images exactly once, and use the official OOD test rows for OOD.
+
+Verify that test IDs are disjoint from the training IDs used for normalization and from the replication encoder training IDs used to define the OPA clusters. Compute outcomes from measured betas in the existing broad face/place, integrated FFA/OFA, and posterior/anterior OPA masks.
+
+## Caption cues
+
+Use all five public human captions per shared image. Lowercase the descriptions and match whole words. Count each caption once per concept and require mentions in at least two distinct captions. The cues record what annotators mentioned. Unmentioned properties and photorealism are unassessed.
 
 - F (face cues): face, faces, facial, portrait, portraits, selfie, selfies.
 - P (place cues): scene, scenes, landscape, landscapes, room, rooms, street, streets, building, buildings, beach, beaches, forest, forests, mountain, mountains, cityscape, cityscapes, hallway, hallways, kitchen, kitchens, bedroom, bedrooms.
@@ -12,8 +18,24 @@ Use the public release of *human* image descriptions only. Lowercase, use whole-
 - I (indoor cues): indoor, indoors, interior, interiors, room, rooms, hallway, hallways, kitchen, kitchens, bedroom, bedrooms, office, offices, bathroom, bathrooms.
 - N (outdoor nature cues): landscape, landscapes, mountain, mountains, forest, forests, beach, beaches, lake, lakes, river, rivers, valley, valleys, waterfall, waterfalls.
 
-For each pair discard images qualifying for both or neither; keep all others. Require ≥5 distinct images per retained side in that source (a feasibility floor, not a power guarantee). Record both counts and omissions even if unestimable. Use equal image weights within each side. H1: (face ROI − place ROI) is higher on F-only than P-only images; report both ROI simple effects to distinguish a two-sided dissociation from one dominant ROI. H2: (FFA − OFA) is higher on F-only than A-only images. This is a natural-stimulus analogue of the face/abstract contrast, not a test of animals, face realism or human group preference. H3: (posterior − anterior OPA) is higher on I-only than N-only images. This is an indoor/natural-scene analogue, not a direct test of distance or angularity. Raw differences in train-normalized beta units; compute each person's ROI-by-image-class interaction before group averaging.
+## Prespecified contrasts
 
-Primary domain OOD, one Holm family of 3 two-sided exact participant sign flips; reference domains, separate Holm family of 9 with unestimable slots treated as 1 for adjustment only. Report all 5 participant effects, sign counts, means and unadjusted approximate 95% t intervals (df=4). A null p floor of 2/32 precludes significance at .05. Image and caption counts are not independent participant counts. No replacement label or switch to a different primary source if OOD has insufficient support.
+Within source and cue pair, keep every image with exactly one cue. Both groups must have at least five distinct images for feasibility. Record counts and exclusions even when the contrast is unavailable. Weight images equally within each side.
 
-Separately reproduce original Table 1 rows from stored per-image CoCa labels using published fractions and archived ranking rules on the latest samples (25 face/place, 100 body/text). Compare with archived pilot/extension tables, retain food as classifier output, no Mean5 imputation. This is a fidelity audit, not part of the hypothesis family.
+| Hypothesis | ROI difference | Expected higher on |
+|---|---|---|
+| H1 | Face ROI minus place ROI | F-only images compared with P-only |
+| H2 | FFA minus OFA | F-only images compared with A-only |
+| H3 | Posterior minus anterior OPA | I-only images compared with N-only |
+
+Compute each participant's ROI-by-image-class interaction in train-normalized beta units before averaging across participants. For H1, report both ROI simple effects to see whether one ROI drives the interaction. H2 concerns face and shape cues in viewed natural stimuli. Animals, face realism, and human preference are outside this endpoint. H3 concerns indoor and outdoor-nature cues, with distance and angularity unassessed.
+
+## Inference
+
+OOD is primary, with a Holm family of 3 two-sided exact participant sign-flip tests. Use a separate Holm family of 9 for the reference domains. Include unestimable slots as 1 for adjustment only. Keep the original cues and OOD as primary even if the image count falls short.
+
+Report all 5 participant effects, sign counts, means, and unadjusted approximate 95% t intervals (df = 4). The minimum exact p is 2/32, above .05. The five participants are the inferential units.
+
+## Table 1 fidelity check
+
+Reproduce the original Table 1 rows from stored per-image CoCa labels, the published fractions, and the archived ranking rules (25 face/place, 100 body/text). Compare with the archived pilot and extension tables. Keep food as a classifier output and report Mean5 as unavailable. The fidelity check is separate from H1–H3.

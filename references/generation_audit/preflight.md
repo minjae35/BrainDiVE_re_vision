@@ -1,6 +1,8 @@
-# Paper-scale Table 1 generation preflight
+# Table 1 generation preflight
 
-**Decision, 19 November 2026 (UTC).** The selected design is ready for an author-approved launch on the inspected host. The preflight used CPU checks and read-only GPU and billing queries. New experimental images: **0**. The original outcome and protocol remain at commit `81613d2b02d1ccedd9c7683a471438d4f1e312ba`. The two other budget options in that protocol are outside the selected design. [Frozen protocol](protocol.md)
+The CPU preflight on 19 November 2026 (UTC) checked the planned image pool and input identities before generation began. The protocol was frozen at `81613d2b02d1ccedd9c7683a471438d4f1e312ba`. [Protocol](protocol.md) · [First GPU jobs](launch.md)
+
+## Seed coverage
 
 | Per participant, within each broad target | Reuse at γ=100 | Add at γ=100 | Add at γ=130 |
 |---|---:|---:|---:|
@@ -8,30 +10,34 @@
 | Body, word (each) | seeds 0–99 | 0 | 0–999 |
 | Across the five participants | 1,250 | 750 | 20,000 |
 
-**Assets and initial noise.** All 1,250 RGB PNGs decoded at 512 × 512. Their sidecars matched participant, target, seed, settings, complete finite 50-step trace and archived combined SHA-256 `3380bb72…c52453c`. The 12 frozen input hashes passed, including all five epoch-100 readouts, their ROI manifest, natural comparisons and previous score tables. Reconstructing the masks from the subject data reproduced every column in the 20 broad ROIs, in order. The natural score table has 5,353 distinct stimuli for each participant, including 641 shared test stimuli. Archived guided rows have finite target scores and five-way labels with winning prompt indices.
+## Archived inputs
 
-| Participant | Higher-visual width | Face | Place | Body | Word |
-|---|---:|---:|---:|---:|---:|
-| 01 | 9,248 | 422 | 1,626 | 1,201 | 462 |
-| 03 | 8,384 | 791 | 1,477 | 1,756 | 184 |
-| 05 | 8,188 | 732 | 872 | 1,120 | 254 |
-| 06 | 8,102 | 474 | 1,358 | 1,700 | 183 |
-| 07 | 7,807 | 514 | 1,618 | 1,248 | 499 |
+- All 1,250 archived RGB PNGs decoded at 512 × 512 and had complete, finite 50-step traces.
+- All 12 frozen input hashes passed, including the five epoch-100 readouts. Reconstructed masks matched the saved column order for all 20 broad ROIs.
+- Each natural table contained 5,353 images, including 641 shared test images.
+- All historical records matched their regenerated seed digest. The 1,000 distinct latents have shape (1,4,64,64) and were drawn on CPU in FP32, then cast to FP16.
 
-Each seed produced its own distinct (1,4,64,64) initial latent, drawn in CPU FP32 and cast to FP16. The 1,000 ordered digests, each followed by a newline, hash to `a4c99afc5841a99b8e5615202f50c41d82fc8647b04a953655d2c033c82331bb`. All 1,250 historical records matched their seed's regenerated digest. Each future job checks this same seed table, passes the explicit tensor to the unchanged sampler and resets its device generator to the same integer seed. At γ=130 the 100-candidate pool is an index slice of the 1,000-candidate pool. There is one diffusion call per new key. Comparability here concerns initial noise and sampling settings; identical final pixels across runtime or hardware changes have not been tested.
+At γ = 130, the first 100 seeds form the nested subset of the 1,000-candidate pool. Each new key uses one draw with the explicit latent and reset device generator. The preflight checked latent identity. Cross-runtime pixel identity remains untested. [Historical hashes](frozen_inputs.sha256)
 
-**Model/runtime.** Verified the local SD snapshot `4e63672c`, timm ViT-B/16 snapshot `fbadfdd1`, CoCa ViT-L/14 snapshot `74207cb7`, and all 14 cached model/config/tokenizer files used in this check. The upstream diffusion and encoder files match `1a42c6e2`. The SD pipeline and backbone loaded offline on CPU. The loaded scheduler resolved to 50 steps, DPM-Solver++ order 2, midpoint, linspace, epsilon prediction, lower-order final. The sampling call retains FP16 SD, batch one, SAG .75, empty prompt, CFG 0 and the original gradient code. The worker enforces the archived environment package versions and timm 1.0.31. The official gated NSD-era weights still lack a byte-for-byte comparison. [Model file hashes](model_inputs.sha256) · [Historical input hashes](frozen_inputs.sha256)
+## Model and sampler
 
-**Resource snapshot.** Vast's authenticated instance query returned a running two-GPU instance at $1.1813116 per instance-hour, with a base component of $0.88/hour. The two RTX 4090s each reported 24,564 MiB total and 24,109 MiB free, with no compute process listed. Peak PyTorch allocation across the archived broad images was 6,753 MiB. The braindive interpreter found both GPUs. At inspection the filesystem had 611 GiB free. The observed 9.3883 seconds and 413,352 bytes per broad image/record pair imply 54.11 GPU-hours, 27.06 elapsed hours and $31.96 for balanced generation. A 20% planning allowance gives 32.47 hours and $38.35. The PNG/record estimate is 8.58 GB, or 10.29 GB with 20% headroom. Attempt metadata, filesystem allocation, logs, scoring, retries and backups can increase actual usage. This is the running-instance cost over the estimated interval. Ongoing rental/storage or external transfers outside that interval are separate. The workspace is container storage (`workspace_is_volume=false`): it survives ordinary process restarts but recycle/destroy loses the local files. No external backup transfer was performed in this preflight. [Vast pricing](https://docs.vast.ai/guides/instances/pricing)
+We checked SD snapshot `4e63672c`, timm ViT-B/16 `fbadfdd1`, CoCa ViT-L/14 `74207cb7`, 14 model/config/tokenizer files, and upstream sources at `1a42c6e2`. SD and the backbone loaded offline on CPU. The gated original weights remain outside the byte-level check. [Model hashes](model_inputs.sha256)
 
-**Restart and provenance.** The previous CLI hard-coded γ=100 and skipped any directory containing both output filenames. The prospective worker reuses the same sampler and ROI objective, enumerates exactly 10,375 unique keys per shard, and writes only under the new ignored `runs/table1_20750/`. Old images remain at their original paths. Each shard takes an exclusive OS lock. An attempt records its identity before sampling. A valid record is published by atomic hard link after image decoding, hashing and trace checks. On restart the worker validates the existing image digest and record against the expected seed, γ, protocol, readout and worker identity. It stops on corruption or ambiguous completion. A failed attempt retains its returned image, if available, and traceback; a killed process can leave only a started or partial attempt. Both stay in place when the same job is retried. CPU fixture tests exercised a returned invalid trace, identical retry, interrupted publication, corrupt completion and a skipped successful job. The new worker has had no end-to-end GPU trial.
+The worker uses FP16 SD with batch size one and timm 1.0.31. DPM-Solver++ uses order 2, midpoint, linspace, epsilon prediction, lower-order final, and 50 steps. SAG is .75 and text CFG is 0 with an empty prompt.
 
-**Approval handoff.** The command below runs the read-only preflight. After approval, use the same module from the repository root in two separate tmux panes, with `--worker 0` and `--worker 1`, matching `CUDA_VISIBLE_DEVICES=0` and `1` respectively and keeping Hub access offline. Capture stdout/stderr in a new log per invocation, including setup errors before a candidate starts. Recheck the available disk, devices and hourly rate at launch. Preserve local outputs and arrange an authorized backup before releasing the instance. An unresolved technical failure leaves the affected contrasts incomplete. There are no substitute seeds, quality-based exclusions, discretionary extensions or interim efficacy checks.
+## Launch checks
+
+Both RTX 4090 GPUs were available, and container storage had 611 GiB free (`workspace_is_volume=false`).
+
+Each shard enumerates 10,375 keys under `runs/table1_20750/` and takes an exclusive lock. Completions are published atomically after the image, identity, and trace pass validation. The worker checks old records before reuse and preserves failed attempts. CPU fixtures covered interruption, retry, corruption, and skip paths. End-to-end GPU validation followed in the launch check linked above.
+
+Use `--worker 0` and `--worker 1` in separate tmux panes, with `CUDA_VISIBLE_DEVICES=0` and `1`, respectively. Keep Hub access offline and use fresh logs. The frozen protocol specifies scoring, missing slots, and resampling.
+
+Run the CPU preflight from the checkout root.
 
 ```sh
 HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES='' /venv/braindive/bin/python -B -m laion_pipeline.table1_generation
 ```
 
-**Scoring handoff.** The primary endpoint for each of the four targets is the participant-level difference in five-way CoCa target-hit accuracy, using the best single cosine among the fixed 37 prompts. Rank the 1,000 γ=130 generated images by the guiding readout and keep 100; rank the fixed 5,353 natural images by measured target response and keep 54. Break ties by seed or archived lexical stimulus order, respectively. Keep the original Table 1 results separate. The matched-guidance secondary contrast uses the top 10/100 at each γ on seeds 0–99. The nested-size contrast uses the same γ=130 outputs at both sizes. Preserve all-image and top-20%/top-2% descriptions. Independent-encoder evaluation and sensitivity to the held-out natural comparison pool belong in separate tables.
+[Worker](../../laion_pipeline/table1_generation.py) · [Resume and coverage tests](../../tests/test_table1_generation.py)
 
-Report the five paired participant differences, equal-weight mean, pointwise 95% t interval, two-sided exact sign flips (32 assignments, minimum p=.0625), and Holm adjustment across four categories within each of the three prespecified families. Keep missing slots in the adjustment as prescribed. The ten disjoint seed blocks, 20,000 without-replacement subsets (RNG 230603089) and 10,000 paired seed bootstraps (RNG 1301000, stratified for the nested comparison) quantify candidate sampling. These preserve the five-person biological sample. No new ranks, classifications or hypothesis tests were computed at preflight. [Worker](../../laion_pipeline/table1_generation.py) · [Resume and coverage tests](../../tests/test_table1_generation.py)

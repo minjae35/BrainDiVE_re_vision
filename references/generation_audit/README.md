@@ -1,26 +1,37 @@
-# Candidate counts and guidance in the BrainDiVE replication
+# Candidate-pool sensitivity before the paper-scale Table 1 experiment
 
-**Judgment.** The archived Table 1 analogue supports partial replication. Place has the clearest classifier result in the existing pool. Face has a positive mean with appreciable seed sensitivity. Body and word do not reproduce the positive mean gains in original S1/S2 at the specified fractions. The signs of all four five-participant means survive deletion of any one common seed. Body changes sign under both smaller candidate sets and an alternative natural comparison set. The data do not determine what 1,000 new candidates or a different guidance strength would yield.
+In the γ = 100 archive, the scene advantage in CoCa accuracy held when we sampled fewer candidates. The face advantage depended more on the seeds. The full-pool body and text means were negative, and the body mean changed sign with alternative sampling and natural retrieval. [Subsequent paper-scale experiment](paper_scale/results.md)
 
-## Direct comparison
+## Comparison with BrainDiVE
 
-We inspected the original PDF (including §§4.1–4.4, Appendix §15 and Tables S.1–S.7), official checkout `1a42c6e`, project generation and evaluation code, and the saved outputs. The main paper’s Table 1 presents NSD S1/S2, with additional subjects in the supplement; the main subdivision results cover S1/S2/S5/S7. The five LAION-fMRI participants are a separate cohort. [Paper and supplement](https://arxiv.org/pdf/2306.03089) · [Official source](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37)
+### Candidate counts
 
-| Condition | Published experiment and official code | Current replication and consequence |
-|---|---|---|
-| Broad candidate counts | Per participant and guiding category, 1,000 generated candidates, top 100/200. Five guiding categories. | Per participant, face/place 25 each (top 3/5), body/word 100 each (top 10/20). 1,250 compatible broad candidates across the five people. **High importance:** widths of the evaluated tails differ. Top 3/25 is 12%. Food has no independent localizer and remains unevaluated as a target. |
-| Narrow candidates | 500 per FFA and OFA (§4.3, Fig. 5). Fig. 7/8 captions identify 500 per food/OPA cluster. | 25 per combined FFA, OFA, posterior OPA and anterior OPA per participant, 250 face-ROI and 250 OPA images total. Original observer panels and our encoder/CoCa outcomes differ. Enlarging narrow pools does not fill Table 1 cells. |
-| Brain guidance | Paper and released category script use nominal γ=130. The authors report that their original ROI denominator included some early-visual voxels contributing zero gradient. They estimate a region-dependent attenuation of roughly 10–20% and recommend around 100 for the ViT-B demo. | γ=100; the negative mean response uses only eligible higher-visual indices. **High importance:** 100 is defensible but uncalibrated against the original effective scale. Setting 130 here matches the nominal value. The NSD per-mask denominator and realized gradient cannot be recovered from LAION ROIs. |
-| Diffusion | SD 2.1-base, 512², epsilon prediction, multistep second-order DPM-Solver++, 50 steps, SAG .75, empty prompt. Released script uses CUDA generator, FP16 revision, text CFG 0. | Same family, pixel dimensions, step count, declared solver, SAG and text conditions. Original denoising/gradient loop imported with library compatibility changes. Local `diffusers 0.43.0` resolves order 2, midpoint, linspace, lower-order final. Original exact runtime schedule and gated official weights have no bytewise equivalence check. Local community snapshot is pinned. The active local scheduler was reconstructed from its cached config on CPU. No sampler or step-count sweep is indicated. |
-| Seeds and preprocessing | Official script loads private per-subject/per-region seed lists, shuffles order and draws latents on CUDA. The guidance loop decodes the clean estimate, resizes to 224², normalizes for CLIP and differentiates the ROI objective. | Common initial noise across people/targets for each integer seed (CPU float32 draw, cast to FP16, passed explicitly). Same clean-image objective and bilinear resize. No exact original seed correspondence. Shared seeds support paired comparisons and must stay paired in resampling. |
-| Readout and ROIs | Frozen normalized OpenCLIP ViT-B/16 image features, 512-D linear readout, per-subject 100 epochs, decoupled weight decay and decreasing learning rate. NSD training on about 9,000 participant-unique images, NSD category parcels ∩ t>2, t>5 for evaluated face subdivision, imported NSD food voxels. | Existing five LAION epoch-100 checkpoints, 4,712 unique training images each and 641 shared LAION test images. fLoc parcel ∩ interpolated z>2 ∩ higher-visual support; FFA1∪FFA2, distinct OFA, character as word analogue, OPA split by unit-normalized readout weights. t and interpolated z cutoffs are not calibrated across datasets. **High importance for attribution:** candidate expansion holds these differences fixed. |
-| Ranking, labels and statistics | Generated candidates self-ranked by mean predicted target response. Natural images ranked by mean measured response. For S1/S2, 100/10,000 natural vs 100/1,000 generated, also 200 vs 200. Appendix §15 uses the highest individual prompt cosine in five categories. The category table reports per-person percentages without a matched population test or seed interval. | Same ranking variables, 37 prompts, one winning prompt across five classes including Food; CoCa ViT-L/14 `laion2b_s13b_b90k`. Fixed natural 1%/2% = 54/108 of 5,353. Ceiling counts, deterministic ties and a five-person paired test with four-category Holm are explicit here. The natural and generated tails differ in both counts and source distribution. |
+| Target | BrainDiVE candidates | LAION-fMRI archive per participant |
+|---|---:|---:|
+| Broad face and place | 1,000 each | 25 each |
+| Broad body and word | 1,000 each | 100 each |
 
-The verified archive contains 1,750 guided PNG/record pairs across the eight broad and narrow targets. All had the expected RGB dimensions, guidance settings, passed flag, seed range and common initial-noise digest. The historical broad body/word extension was incorporated once. Sub-01’s separate FFA1 experiment with matched γ=100/130 used five seeds and a different mask and CLIP endpoint. Its mean predicted FFA1 response was .804/.766, respectively. Neither its images nor its scale direction transfer to the broad comparison. [Official guidance note](https://github.com/aluo-x/BrainDiVE/blob/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37/README.md) · [Original execution parameters](https://github.com/aluo-x/BrainDiVE/blob/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37/run_brain_guidance_category.py) · [Local pipeline](../../laion_pipeline/guidance.py) · [Inventory check](check_runs.py)
+The broad archive has 1,250 images from five independent LAION-fMRI participants. Rounding up the top 10% gives 3/25 images (12%) in face and place, so one hit changes a participant's accuracy by 33.3 points. At 100 candidates, one hit changes accuracy by 10 points.
 
-## How much does candidate sampling matter?
+For the earlier narrow targets we used 25 candidates per participant and target. The paper used 500 each for FFA, OFA, Food, and the OPA clusters. Food remained a CoCa class, and a guidance arm would have required an independent food localizer.
 
-The CPU replay recovered the original top-decile accuracy, natural benchmark and gain in all 20 participant–category cells. We uniformly sampled archived seeds **without replacement**, reranked within each draw, and retained the ceiling of 10%. Each draw used the same seed IDs across the five people and targets sharing the pool size. The natural reference was fixed. The following entries are percentage-point differences in CoCa hit rates, equal-weighted across people. Brackets in the subset rows are empirical 2.5th–97.5th percentiles of 20,000 draws conditional on the observed pool, **not population confidence intervals**.
+### Generator and guidance scale
+
+We used SD 2.1-base at 512² with 50 DPM-Solver++ steps (second order, midpoint, linspace, lower-order final, epsilon prediction), SAG .75, an empty prompt, and text CFG 0. The community weights and runtime were pinned locally. Byte-level equivalence with the original remains unverified.
+
+Our γ = 100 averages over eligible higher-visual indices. The denominator for the paper's nominal γ = 130 included some early-visual voxels with zero gradients, so the same nominal scale can yield different realized gradients. We used shared integer seeds to draw noise on CPU in FP32, then cast it to FP16. The original seed lists were private. [Original paper and supplement](https://arxiv.org/pdf/2306.03089) · [Pipeline](../../laion_pipeline/guidance.py)
+
+### Image ranking and classification
+
+We ranked generated images by the guiding encoder's mean prediction and natural images by mean measured beta in the target. The primary natural subset kept 54 of 5,353 images. For both sets, CoCa ViT-L/14 (`laion2b_s13b_b90k`) assigned the class of the highest-scoring prompt among 37 prompts over five classes.
+
+The frozen epoch-100 readouts use 4,712 unique training images and 641 shared test images. The target ROIs use the encoder support and interpolated localizer z > 2. The NSD t and LAION z cutoffs are on different scales, with no calibration between them.
+
+## Candidate and retrieval sensitivity
+
+We reproduced all 20 participant–category cells. For each subset, we drew common seeds uniformly without replacement, reranked the candidates within that draw, and kept the top 10%, rounded up. We held the natural benchmark fixed.
+
+The table gives percentage-point gains over natural retrieval, with participants weighted equally. Subset ranges are the empirical 2.5th–97.5th percentiles of 20,000 draws from the archived pools.
 
 | Candidate rule | Face | Place | Body | Word |
 |---|---:|---:|---:|---:|
@@ -30,17 +41,17 @@ The CPU replay recovered the original top-decile accuracy, natural benchmark and
 | 25 of 100, retain 3, central range | full pool | full pool | [−25.9, +20.7] | [−28.9, +4.4] |
 | Delete one matched seed from full pool, exact min/max | [+23.7, +30.4] | [+41.1, +41.1] | [−9.3, −5.3] | [−12.2, −8.2] |
 
-At 25-of-100, body had positive mean gain in 50.8% of draws and word in 9.8%. The four disjoint 25-seed blocks gave body gains of +0.7, −5.9, −12.6 and +7.4 points; word gave −15.6, −2.2, −2.2 and −2.2. No single-seed deletion changed a group sign. At the participant level it did change the sign for Sub-03 face, Sub-06/07 body and Sub-07 word for 1, 8, 6 and 7 deletions, respectively. Top-three accuracy changes by 33.3 points when one selected classification changes; top-ten changes by 10. Across the original full cells the four raw participant p-values were .125, .0625, .6875 and .5625 (Holm .375, .25, 1 and 1). Seed draws add no biological degrees of freedom. [Participant and group ranges](results/subsets.csv) · [Disjoint blocks](results/blocks.csv) · [Epoch-fixed original Table 1 analogue](../submission_audit/results/table1.csv)
+With 25 of 100 candidates, the mean was positive in 50.8% of body draws and 9.8% of word draws. Deleting one seed changed some individual signs and preserved all four group signs. In table order, the full-pool p-values were .125, .0625, .6875, and .5625 (Holm .375, .25, 1, 1). The participant sample stays fixed during seed resampling.
 
-**Natural comparison.** Restricting retrieval to the 641 held-out shared LAION stimuli leaves seven top images per person. With the generated rankings fixed, the means become +22.9, +51.4, **+22.6** and −5.1 points. For body, the generated hit rate stays 54.0%, while the natural hit rate changes from 59.3% to 31.4%. This exploratory check changes both stimulus composition and denominator. It does not identify training leakage or supersede the fixed full-pool comparison. [Per-person benchmarks and deletion counts](results/benchmarks.csv)
+### Held-out natural images
 
-**What 1,000 candidates buys.** A selected hit then changes individual accuracy by one point, and 100 selected images can cover more examples than 3 or 10. Sampling the same proportional tail more precisely need not raise its expected accuracy. At fixed 10%, a larger pool also differs from taking an ever-smaller fraction or selecting a fixed top five. Resampling cannot produce unseen failures, estimate performance of γ=130, or establish whether a mean will change sign at 1,000. Natural retrieval still uses 54 selected stimuli. Biological n stays five.
+Restricting retrieval to the 641 shared held-out images kept seven per participant. Gains were +22.9, +51.4, +22.6, and −5.1 points in table order. For body, natural accuracy fell from 59.3% to 31.4%, with generated accuracy fixed at 54.0%. The comparison changes both the number and composition of natural images, so it cannot isolate leakage.
 
-## Independence and award relevance
+At 1,000 candidates, one hit changes top-decile accuracy by one point. The archived draws describe sensitivity within the γ = 100 pools. Results from the separate γ = 130 paper-scale run are reported in [Paper-scale results](paper_scale/results.md). [Subsets](results/subsets.csv) · [Disjoint blocks](results/blocks.csv) · [Natural and deletion checks](results/benchmarks.csv)
 
-The guide supplies both the synthesis gradient and the reranking signal. High self-predicted responses among its top images are expected under that selection. CoCa scores the selected images independently of the fitted readout coefficients, but both CoCa and the encoder backbone were trained on LAION-family images. Shared visual biases and unknown image-level pretraining overlap constrain interpretation. A CoCa hit measures agreement with a fixed prompt classifier. The actual fMRI contrast for generated images and the observers’ panel choices were never measured in this analysis.
+## Independent reranking
 
-**Broad-category transfer.** We scored the 1,250 existing guided PNGs and 25 common baseline PNGs on CPU with all five frozen readouts. Each guiding model’s reconstructed target and baseline scores agreed with its archived scores to absolute tolerance .001. For each guide we ranked candidates by the mean within-evaluator ordinal rank across the other four readouts and retained the same top fraction. This held natural retrieval and CoCa labels constant.
+We scored the 1,250 archived guided images and 25 matched baseline images with all five frozen encoders. Scores from the original guiding encoder agreed with the saved values within .001. For each guide, we reranked generated images by the mean ordinal rank from the other four encoders. We used the original CoCa labels, retained fractions, and natural retrieval.
 
 | Broad target | Self-ranked gain (points) | Other-encoder-ranked gain (points) | Shared selected images, mean per guide | Independent target gain vs baseline | Independent relative gain |
 |---|---:|---:|---:|---:|---:|
@@ -49,22 +60,36 @@ The guide supplies both the synthesis gradient and the reranking signal. High se
 | Body | −5.3 | −1.3 | 6.6/10 | +.718 | +2.117 |
 | Word | −10.2 | −2.2 | 6.0/10 | +.378 | +1.476 |
 
-The last two columns compare only the 25 seeds with matched baseline images. They give mean predicted target change in normalized response units and target minus the mean of the three other ROI changes, respectively; the latter standardizes each ROI by its own evaluator’s measured shared-image SD. Both directions were positive in all 20 ordered guide/evaluator pairs for each broad target. The broad category contrast is easier to separate than two neighboring face ROIs. Alternative ranking preserves the four group signs, changes which PNGs qualify, and brings the body/word deficits close to zero. The target-response increase and classifier gain are different endpoints. No independent human or measured-fMRI outcome for generated images was added. [Ranking check design](ranking_plan.md) · [Rankings by guide](transfer/rankings.csv) · [Paired target and relative gains](transfer/pairs.csv)
+### Gains over matched baselines
 
-Using saved FFA/OFA results, both target responses exceeded same-seed baseline on average in **20/20 ordered guide/evaluator pairs**. Average normalized relative selectivity had the intended direction in 11/20 FFA pairs and 20/20 OFA pairs. In a new descriptive check, the overlap between the guide’s top five images and an independent evaluator’s top five out of 25 averaged **3.25/5 for FFA and 2.25/5 for OFA** over the 20 ordered pairs. All-image target transfer therefore does not guarantee the same winning images. Pairs reuse the same five participants and backbone. These narrow-parcel contrasts use separate ROI definitions from the broad-category analysis above. [Target and relative responses](../readiness/data/encoder_pairs.csv) · [Top-five overlap by guide and evaluator](results/face_rank_overlap.csv)
+The last two columns use the 25 matched seeds. For relative gain, we standardized each change by the evaluator-specific measured response SD, then subtracted the mean off-target change from the target change. Both gains were positive in all 20 guide–evaluator pairs for each broad target.
 
-## Decision and costs before approval
+For FFA and OFA, both target gains were positive in 20/20 pairs. Relative selectivity was positive in 11/20 for FFA and 20/20 for OFA. The guiding encoder and independent encoders shared an average of 3.25/5 and 2.25/5 top images, respectively.
 
-For the **Replication Award**, the most direct generation follow-up is a paper-scale, nominal γ=130 four-category comparison with the γ and candidate-count contrasts fixed separately. A smaller scope answers the guidance question at common N=100. For the **Generalization Award**, retain the measured OOD H3, negative and unavailable Cluster folds, and the independently acquired pRF supplement. New Table 1 images add no held-out measured fMRI cells. Independent stimulus annotations that separate enclosure, naturalness and apparent distance would bear more directly on the interpretation of H3. Additional narrow-ROI generation or encoder training has lower priority for either current inference. [Frozen prospective protocol](protocol.md) · [Existing H3 results](../opa_methods/README.md) · [Retinotopy evidence](../opa_retinotopy/README.md)
+The endpoints are encoder predictions and automated CoCa labels. Shared LAION-family pretraining and unknown image overlap limit independence. Human judgments and measured responses to the generated stimuli remain unobserved. [Ranking plan](ranking_plan.md) · [Broad rankings](transfer/rankings.csv) · [Broad gains](transfer/pairs.csv) · [FFA/OFA overlap](results/face_rank_overlap.csv)
 
-| Preselected scope | New guided images | Generation GPU-hours | Two-GPU elapsed hours, ideal–budget | Conditional USD, storage-inclusive hourly scenario | New PNG + record payload |
-|---|---:|---:|---:|---:|---:|
-| Matched N=100, both strengths | 2,750 | 7.2 | 3.6–4.3 | 4.2–5.1 | 1.14 GB |
-| Recommended if paper-scale is the objective: γ=130 at 1,000, both strengths at 100 | 20,750 | 54.1 | 27.1–32.5 | 32.0–38.4 | 8.58 GB |
-| Full 2×2 including γ=100 at 1,000 | 38,750 | 101.1 | 50.5–60.6 | 59.7–71.6 | 16.02 GB |
+## Replay
 
-Alternatives include all preceding compatible images and are **not additive**. The 20,750 design needs 750 extra γ=100 face/place images and 20,000 γ=130 images. Within γ=130 the first 100 seeds supply the matched comparison. Only the full crossed design identifies a guidance-by-size interaction at 1,000. The smaller scope can be chosen before seeing new outcomes; it should not become an efficacy-triggered stopping rule.
+Run from the repository root and pick a new output directory under an existing parent.
 
-Benchmarks are local: 1,250 broad γ=100 records averaged 9.388 s and 413,352 bytes per saved PNG plus JSON; five γ=130 FFA1 records averaged 9.372 s. Estimates use the broad mean, two balanced RTX 4090 workers, and up to 20% planning allowance on elapsed time for loading, scoring and scheduling. This allowance is an assumption, not a timed run at scale. The dollar column uses the project's previously recorded **two-GPU instance** rate of $1.1813/hour including allocated storage. It is a scenario, not a current quote. Reserve roughly 1.4, 10.3 or 19.3 GB respectively with 20% headroom, excluding any backup copies and continuing storage/transfer charges. Confirm rate and free space before any approved launch. [Prior instance-rate and throughput record](../replication-results.md) · [Budget inputs](check_runs.py)
+```sh
+/venv/braindive/bin/python -B -m laion_pipeline.candidate_audit NEW_DIRECTORY
+/venv/braindive/bin/python -B references/generation_audit/check_runs.py
+```
 
-**Replay.** From the repository root, use `/venv/braindive/bin/python -B -m laion_pipeline.candidate_audit NEW_DIRECTORY` for the conditional resampling, benchmark and block CSVs. Its parent directory must exist. `/venv/braindive/bin/python -B references/generation_audit/check_runs.py` also verifies private assets and reruns the narrow-ROI rank check. To reproduce the broad cross-encoder check on the host, set `HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=8` and run `/venv/braindive/bin/python -B -m laion_pipeline.candidate_transfer NEW_DIRECTORY`. This uses inference on existing PNGs only.
+The second command verifies the private archive and narrow-ROI ranking. To score the existing PNGs with the other encoders on CPU, use a separate output directory.
+
+```sh
+HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=8 /venv/braindive/bin/python -B -m laion_pipeline.candidate_transfer NEW_DIRECTORY
+```
+
+## Paper-scale design
+
+The selected design added 20,750 images, with 750 at γ = 100 and 20,000 at γ = 130. Matching the first 100 seeds compares guidance scales at fixed pool size. At γ = 130, the first 100 are also a subset of the 1,000-candidate pool, allowing a pool-size comparison at fixed guidance. A guidance-by-size interaction would require the full crossed design.
+
+[Frozen protocol](protocol.md) · [Preflight](preflight.md)
+
+[Inventory check](check_runs.py) · [Epoch-fixed original Table 1 analogue](../submission_audit/results/table1.csv) · [Target and relative responses](../readiness/data/encoder_pairs.csv) · [Existing H3 results](../opa_methods/README.md) · [Retinotopy evidence](../opa_retinotopy/README.md)
+
+[Official source](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37) · [Official guidance note](https://github.com/aluo-x/BrainDiVE/blob/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37/README.md) · [Original execution parameters](https://github.com/aluo-x/BrainDiVE/blob/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37/run_brain_guidance_category.py)
+

@@ -1,41 +1,62 @@
-# 심사 쟁점에 대한 대응 및 맹검 사람 평가 계획안
+# Proposed blinded human ratings for FFA/OFA and OPA
 
-아래 항목은 연구자가 제시한 쟁점과 원문의 측정 방법을 기준으로 정리했다. 특정 심사위원의 발언을 인용한 것이 아니다. 공개 OpenReview 심사 원문은 접근 제한으로 확인하지 못했다. [원논문·부록 §11](https://arxiv.org/pdf/2306.03089) · [공개 포럼](https://openreview.net/forum?id=9VqMaSjf7U)
+The original study asked observers to compare highly ranked image panels. This proposal would collect those choices for LAION-fMRI panels, alongside the existing CoCa scores and measured betas. Observer data are still pending. The questions come from the research team's review topics and the original methods. Individual OpenReview comments remain unverified. [Original study, Supplement §11](https://arxiv.org/pdf/2306.03089) · [OpenReview forum](https://openreview.net/forum?id=9VqMaSjf7U)
 
-| 심사 쟁점 | 완료한 대응 | 남은 판단 |
-|---|---|---|
-| CoCa가 Table 2·4 사람 평정을 대체하는가 | Table 1은 동일한 5-way 분류 과제로 재계산. FFA/OFA에서는 세부 프롬프트 범위와 상위 집합 민감도를 확인. OPA에서 네 방향의 CoCa 점수와 실제 beta의 실내·자연환경 대비를 분리했다. | 관찰자가 두 이미지 집단 사이의 차이를 지각한다는 결과를 주장하려면 독립 사람 평가가 필요하다. |
-| 예시 선택과 자기 평가가 유리한 결과를 만드는가 | 자연은 측정, 생성은 guiding encoder로 정렬한 절차 및 분모를 공개. 모든 seed·참가자의 효과와 반대 방향도 유지했다. | 아래 계획에서 상위 집합과 전체 25장을 함께 평가하고, 사람 자료를 열기 전에 배치 명단을 고정한다. |
-| 독립성의 단위는 무엇인가 | 20개 encoder 쌍, 동일 seed, 같은 이미지를 서로 독립인 사람으로 세지 않았다. 의미 검정은 5명 안에서 대비하고, 캡션 작성자는 fMRI 피험자와 다른 역할로 취급했다. | 맹검 평가에서도 fMRI 참가자, 관찰자, 이미지 패널의 불확실성을 구분한다. |
-| 생성 이미지가 실제 피질에서 목표 반응을 유발했는가 | 기존 이미지에 대한 측정 beta와 생성 이미지의 예측 반응을 분리했다. | 행동 평정을 해도 생성 자극의 신경 반응은 알 수 없다. 그 주장에는 별도 fMRI 측정이 필요하다. |
+## Panels
 
-## 평가 대상과 선정
+In the original study, each of 10 observers per question made 80 judgments (4 fMRI participants × 2 sources × 10 disjoint panels of 10 images). Each pair came from the same source. The proposed study keeps the three choices and uses the panel sizes below.
 
-원 연구는 ROI당 상위 100장을 10장씩 겹치지 않는 10개 묶음으로 나눴다. 질문별 관찰자 10명이 원 fMRI 참가자 4명×자극 출처 2종×10묶음의 80회를 판단했다. 출처 안에서 양측을 비교했고 ‘같다’를 포함한 세 선택의 비율과 관찰자 간 SEM을 보고했다. 아래는 기존 25장/영역에 맞춘 축소판이다. 원문과 같은 백분율 형식을 산출할 수 있지만 패널 크기·선택 분모가 달라 수치 동등성은 검정하지 않는다.
+Use seeds 0–24 for FFA, OFA, posterior OPA, and anterior OPA in each of 5 participants (4 × 5 × 25 = 500 items). Use the specified ranks and seeds regardless of previous report selection, CoCa scores, or observer responses.
 
-1. 5명 각각의 FFA/OFA 및 고정 후방/전방 OPA. 생성 후보는 각 ROI의 seed 0–24 전부다(4×5×25=500개 참가자·ROI·seed 항목). 이전 보고서에 실린 예시 여부, CoCa, 관찰자 반응에 따라 제외하지 않는다.
-2. **주 생성 평가**는 각 ROI에서 기존 guiding encoder 점수 상위 20%인 5장 한 패널이다. 원문의 100/500과 같은 분율이다. **전체 seed 민감도**는 나머지 20장도 5장씩 네 패널로 나누어 다섯 패널을 동일 가중한다. 양쪽 모두 같은 순위 규칙을 쓴다. 상위 5장 밖의 결과도 공개한다.
-3. **자연 비교**는 참가자별 기존 5,353장 중 각 ROI의 측정 beta 상위 50장(0.93%)을 사용해 5장씩 10패널을 만든다. Top 50은 원문의 약 1%를 근사하고 5장 패널을 동일하게 구성하기 위한 선택이다. 양 ROI에 같은 이미지가 선택되면 양측에 유지하고 중복률을 공개한다. 자연 이미지 내 모델 학습 자극도 들어가는 기술적 검색이라는 점을 명시한다.
-4. 입력은 기존 PNG·자연 이미지 ID·ROI별 점수다. 참가자 ID, ROI, seed/이미지 ID로 안정 정렬하고 동점은 작은 seed 또는 사전식 이미지 ID 우선이다. 실제 시행 전 데이터 관리자가 이 목록, 입력 해시, 버전을 등록한다. 자연 50장과 생성 비상위 20장 각각은 정렬 후 PCG64(20261119)로 각 참가자·출처·ROI의 순서를 독립 순열해 연속 다섯 장을 한 패널로 삼는다. 참가자는 01,03,05,06,07, ROI는 FFA,OFA,후방,전방 순서로 처리한다. 같은 패널을 모든 해당 질문의 관찰자에게 제시하되 타일 위치는 무작위화한다. 결측·손상 이미지가 있으면 응답 수집 전에 기록하고 해당 배치를 보류한다.
+| Panel set | Selection per participant and ROI |
+|---|---|
+| Primary generated | One panel of the top 5/25 images by guiding-encoder score (20%, matching 100/500) |
+| Generated sensitivity | Four panels of 5 from the other 20 images, with all five panels weighted equally |
+| Natural reference | Ten panels of 5 from the top 50/5,353 by measured beta (0.93%, approximating 1%) |
 
-## 맹검과 질문
+The natural pool includes training stimuli. Retain images selected for both ROIs and report their overlap.
 
-관찰자는 ROI, 목표 방향, 모델 점수, 참가자 ID, 생성 순위, 가설 및 출처 이름을 볼 수 없다. 사진과 생성 이미지가 시각적으로 구별될 수 있다는 한계가 있다. 데이터 관리자는 이미지 파일명과 메타데이터를 제거한 무작위 ID를 부여한다. 분석자는 제외 기준·집계 코드를 잠근 뒤에만 ROI 대응표를 받는다. 양쪽의 이미지 수·표시 면적·배경·노출 규칙을 같게 한다. 출처를 섞어 한 쌍을 만드는 비교는 없다.
+### Construct and freeze the panels
 
-FFA/OFA에서는 어느 이미지 묶음에 **사진처럼 보이는 얼굴**, **동물**, **추상적인 도형이나 선**이 더 많이 보이는지를 별도 질문으로 묻는다. 동물과 도형을 얼굴 구조로 제한하지 않는다. OPA에서는 어느 묶음이 더 **각지거나 기하학적인지**, **실내처럼 보이는지**, **자연환경처럼 보이는지**, **먼 거리에서 바라본 장면처럼 보이는지**를 각각 묻는다. 각 문항의 선택지는 ‘왼쪽’, ‘오른쪽’, ‘같음’이다. 응답 건너뛰기는 별도 결측으로 기록한다. 예측 방향은 첫 문항 FFA, 다음 두 문항 OFA, OPA 네 문항은 차례로 후방·후방·전방·전방이다.
+Sort stably by participant, ROI, and seed or image ID. Break ties by lower seed or lexical image ID. Use PCG64(20261119) to permute the 50 natural and 20 remaining generated images within participant, source, and ROI, then take consecutive groups of five. Process participants in order 01,03,05,06,07 and ROIs in order FFA, OFA, posterior, anterior.
 
-질문마다 분석 대상 성인 관찰자 10명을 별도 모집하는 설계다(총 70명, 언어 숙련 및 정상 또는 교정 시력, 연구진·기존 참가자 제외). 한 사람은 한 속성만 판단한다. 질문당 75회(5명×[생성 5패널+자연 10패널]). 한 패널의 목표 ROI가 왼쪽에 놓이는 관찰자 5명, 오른쪽 5명을 무작위 배정한다. 참가자·출처·패널 제시 순서는 관찰자별 무작위화하고 휴식을 허용한다. 데이터 관리자만 보는 배정표·난수 seed를 보존한다. 비연구 자극으로 버튼과 ‘같음’을 연습한다. 동의 철회·중복 참여·기술적 실패·사전 정의한 연습 지시 불이행만 제외하고 이유와 결측 수를 공개한다. 방향 일치도나 반응분포로 관찰자를 선별하지 않는다.
+Register lists, hashes, and versions before recruitment. Use fixed panels across observers and randomize tile locations. Withhold panels with missing or corrupt files before collecting responses.
 
-## 결과 및 통계
+## Questions and blinding
 
-- **원표와 비교할 수 있는 결과**는 참가자·출처·질문별 목표 선택%, 반대 선택%, 같음%다. 세 비율의 분모는 유효 응답 전체다. 먼저 관찰자별 비율을 구하고 관찰자를 동일 가중한다. 관찰자 간 SEM, 유효 분모와 결측도 공개한다. 원문과 대응되는 상위 생성 대 자연 결과와 전체 생성 민감도는 각각 별도 열로 제시한다.
-- **효과 크기**는 방향을 미리 맞춘 목표 선택률−반대 선택률(%p)이다. 참가자마다 상위 생성, 자연 검색, 생성−자연 차이를 계산한다. 생성 패널에서 의미 차이가 자연보다 뚜렷하다는 주 검정은 마지막 차이다. 5명의 대응 평균, 부호 일치 수, 개별 95% t 구간, 양측 정확 부호반전 p 및 7문항 Holm p를 제시한다. 모델별·자극별 방향은 참가자 수를 늘려 주지 않는다. 같은 관찰자와 패널을 공유하므로 부호 검정은 고정된 관찰자·패널에서 참가자 효과가 대칭이라는 조건부 분석이다.
-- **관찰자 일치도**는 각 문항·출처에서 패널을 항목, 사람을 평가자로 두고 좌우 코드를 공통 ROI 코드로 되돌린 뒤 nominal Krippendorff α, 관찰 쌍 일치율 및 ‘같음’ 비율을 보고한다. 참가자 단위 패널 블록 재표집으로 불확실성을 표시하고, 범주가 상수라 α가 정의되지 않는 경우에는 일치율과 원빈도를 제시한다. 상위 생성은 문항당 서로 다른 5개 패널뿐이라 일치도와 CI의 정밀도가 낮다.
-- **민감도**는 25개 생성 seed 전체 및 관찰자 한 명씩 제외한 결과다. 관찰자와 fMRI 참가자를 각각 블록 재표집하는 보조 구간은 관찰자 표집 변동을 보여준다. 상위 5장의 서로 다른 패널을 추가로 관측한 것처럼 재표집하지 않는다. 참가자 5명의 정확 검정에서는 모든 방향이 같아도 최소 양측 p=.0625다.
-- **출판 표**는 사람 선택률·SEM, CoCa의 연속점수, 실측 beta 대비를 서로 다른 단위의 열에 놓는다. 일치나 불일치는 기술하되 한 값을 다른 값으로 대체하지 않는다. 프롬프트가 다른 FFA/OFA의 두 속성은 직접적인 사람–CoCa 일치율로 환산할 수 없다.
+| Question | Expected panel |
+|---|---|
+| Photorealistic faces | FFA |
+| Animals | OFA |
+| Abstract shapes or lines | OFA |
+| Angular or geometric forms | Posterior OPA |
+| Indoor scenes | Posterior OPA |
+| Natural environments | Anterior OPA |
+| Scenes viewed from farther away | Anterior OPA |
 
-## 윤리·자료 이용
+The animals and abstract-shape questions apply to the full image content. Response choices are “left,” “right,” or “same.” Record skips as missing.
 
-연구기관·모집 국가가 정해지면 모집문, 동의·철회, 이미지 내용/잠재적 불편, 보상, 개인정보 최소 수집, 보관·폐기 계획을 관할 IRB/윤리위원회에 제출한다. 해당 기관의 **승인 또는 면제·비대상 서면 판단을 받은 뒤** 모집과 파일럿을 시작한다. 원 연구의 승인은 이 연구에 승계되지 않는다. 한국에서는 생명윤리법 제15조와 시행규칙 제13조가 사전 심의와 면제 요건을 규정하며, 미국에서 적용되는 절차는 HHS 지침 및 해당 기관의 판단을 따른다. [국가법령정보센터 제15조](https://www.law.go.kr/lsInfoP.do?ancYnChk=0&lsId=009628) · [시행규칙 제13조](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=75929) · [미국 OHRP 판단 기준](https://www.hhs.gov/ohrp/regulations-and-policy/decision-charts-2018/index.html)
+Mask ROI, expected direction, scores, participant ID, rank, hypotheses, and the source label. Images may reveal their source. The data manager strips filenames and metadata and assigns random IDs. Keep layout, area, background, and exposure constant within pairs. Give the analyst the ROI key after exclusions and aggregation code are locked.
 
-측정 fMRI·공개 캡션의 이차분석과 신규 관찰자 자료 수집을 분리한다. 자연 원이미지는 접근 약관이 있으므로 외부 플랫폼에 제시할 권한과 전달 방식을 먼저 확인한다. 허용 범위가 확인되지 않으면 자연 패널 공개·전송을 보류하고, 생성만으로 설계를 바꾸는 경우 비교 추정량도 변경해 사전 등록한다. 참가자 모집, 설문 배포, 응답 수집은 아직 이루어지지 않았다. [데이터 접근 조건](https://laion-fmri.hebartlab.com/data_access.html)
+## Observer sessions
+
+Recruit 10 analyzable adults per question (70 total), one attribute per observer, with language proficiency and normal or corrected vision. Research staff and existing participants are ineligible.
+
+Present 75 judgments per observer (5 participants × [5 generated + 10 natural panels]). For each panel, randomly assign the target to each side for 5 observers. Randomize participant, source, and panel order. Allow breaks and use nonstudy practice with a “same” example. The data manager retains the allocation and random seed.
+
+Use the prespecified exclusions for consent withdrawal, duplicate participation, technical failure, and failure to follow the practice instructions.
+
+## Outcomes
+
+Among valid responses, report the percentages of target, opposite, and same choices. Weight observer percentages equally within participant, source, and question. Include observer SEM, denominators, and missing counts.
+
+The primary effect is the generated-minus-natural change in the oriented target-minus-opposite choice rate, in percentage points. Report the 5 paired effects, sign agreement, pointwise 95% t intervals, exact two-sided sign-flip p-values (minimum .0625), and Holm adjustment across 7 questions. These tests condition on the shared panels and observers. Report all-seed and leave-one-observer-out checks separately.
+
+After decoding left and right to ROI, report nominal Krippendorff α, observed pair agreement, and tie rates. If constant responses make α undefined, give raw counts and agreement. Use participant-level panel-block resampling and separate observer and participant block resampling to assess uncertainty. The primary generated comparison has 5 distinct panels per question. Report choices, CoCa scores, and measured beta contrasts as separate outcomes.
+
+## Ethics and display rights
+
+Submit the recruitment, consent, withdrawal, risks, compensation, data minimization, and retention plans to the responsible IRB or ethics committee. Obtain written approval or a determination of exemption or non-applicability before piloting or recruiting. Confirm natural-image display and transfer rights. If the design uses generated images only, revise and preregister the estimand. [Data access terms](https://laion-fmri.hebartlab.com/data_access.html)
+
+[U.S. OHRP decision charts](https://www.hhs.gov/ohrp/regulations-and-policy/decision-charts-2018/index.html)
+

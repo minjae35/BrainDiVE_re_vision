@@ -1,11 +1,20 @@
-# Table 1 source and record verification
+# Verifying Table 1 inputs and completion records
 
-The CPU preflight checks the bytes of the protocol, generation inputs, worker, and two upstream BrainDiVE source files against `source_inputs.sha256`. The protocol inputs were taken from the signed-off protocol revision, and the model manifest from the preflight revision. The worker entry identifies the current reader/writer. The previously frozen data, checkpoint, model, latent, and archive checks still apply.
+## Source checks
 
-In a main-only checkout on the study host, make the existing `runs/` archive available at the checkout root (a symlink is sufficient). The pipeline uses the study's original `/workspace` paths and offline model cache. The following command verifies the inputs and archived pilot without launching a worker.
+On the study host, make the archived `runs/` available at the checkout root. A symlink works. Use the original `/workspace` paths and offline model cache.
+
+Run the CPU preflight to verify the protocol, inputs, worker, and two upstream BrainDiVE source files. These checks use exact file bytes. [Source hash manifest](source_inputs.sha256)
 
 ```sh
 HF_HUB_OFFLINE=1 /venv/braindive/bin/python -B -m laion_pipeline.table1_generation
 ```
 
-Historical attempts carry the original `protocol_commit` and the archived worker's `worker_sha256`. The verifier checks these as a pair without resolving a Git object. New attempts carry the protocol file's `protocol_sha256` and their executing worker's SHA-256. Both formats must match the expected subject, target, settings, checkpoint and latent. Resume and evaluation also verify the attempt identity, completed record, trace and PNG. An intact historical completion is reused byte for byte.
+## Completion records
+
+| Record | Protocol and worker identity |
+|---|---|
+| Historical attempt | `protocol_commit` and `worker_sha256`, checked without a Git lookup |
+| New attempt | `protocol_sha256` and the executing worker hash |
+
+For both formats, verify participant, target, settings, checkpoint, latent, attempt identity, completion, trace, and PNG. Reuse intact historical outputs byte for byte.

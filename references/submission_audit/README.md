@@ -1,66 +1,78 @@
-# BrainDiVE의 LAION-fMRI 재현 충실도와 독립 검증
+# BrainDiVE replication fidelity on LAION-fMRI
 
-원논문의 세 결과는 서로 다른 증거를 요구한다. 범주별 생성 특이성은 자동 분류율, FFA–OFA와 OPA 생성 이미지의 의미 차이는 맹검 관찰자의 선택률, 실제 신경 선택성은 자극에 대한 측정 fMRI 대비로 평가한다. 현재 가장 직접적인 일반화 근거는 OPA의 실내·자연환경 대비다. 얼굴·장소의 생성 우위와 독립 encoder 사이의 전이는 그보다 좁은 범위에서 지지된다. [맹검 평가 및 심사 대응](review-response.md) · [후속 검증 우선순위](priorities.md)
+We tested BrainDiVE in a new cohort and dataset using CoCa category accuracy, transfer to held-out encoders, and measured fMRI contrasts on viewed stimuli. Observer choices from original Tables 2 and 4 remain unmeasured. Food and Mean5 require an independent food localizer, which was unavailable in LAION-fMRI. [Paper and supplement](https://arxiv.org/pdf/2306.03089) · [Replication design](../replication-protocol.md) · [Human-rating proposal](review-response.md)
 
-## 원논문과 실제 구현
+## Comparison with the original study
 
-arXiv 본문·부록 통합 PDF 42쪽(SHA-256 `76bbf9944563e154ddfdf45e9c4947b9f65057af105e24b0e8ef46d82a8b98b7`), NeurIPS 논문, 공개 코드 `1a42c6e`의 encoder·생성 코드, 이 프로젝트의 학습·선별·평가 함수와 최신 seed별 결과를 대조했다. 원 NSD 자료로 원 저자의 수치를 다시 실행한 연구가 아니라 별도 참가자·자료로 동일한 주장을 시험한 연구다. [논문·부록](https://arxiv.org/pdf/2306.03089) · [NeurIPS 출판본](https://proceedings.neurips.cc/paper_files/paper/2023/hash/ef0c0a23a1a8219c4fc381614664df3e-Abstract-Conference.html) · [공개 소스](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37)
+### Encoder
 
-| 원문의 검증 대상 | 실제 대응 및 차이 | 제출 가능한 판정 |
-|---|---|---|
-| Fig. 1–3, S.9–S.19. Encoder와 뇌 유도 생성 | 피험자별 frozen LAION-2B ViT-B/16, 단위 길이 512차원 특징, 선형 weight+bias, MSE·AdamW·지수 학습률·100 epoch. 원문 NSD 약 9,000/1,000장과 여기 4,712 unique/641 shared LAION, higher-visual mask와 반복 수가 다르다. 여기서는 학습 trial로 세션 정규화를 추정했다. S.19의 R² 표기는 두 지표 중 어느 것인지 공개 평가 스크립트만으로 확정하기 어렵다. | 구현 및 실측 예측 확인. LAION에서는 Pearson r²와 고정 예측의 1−SSE/SST를 따로 보고한다. 원 논문과 절대 점수가 동등하다는 결론은 유보한다. 공간 gradient 동영상 전체는 미재현이다. |
-| Fig. 4, Table 1, S.1–S.8, Tables S.1–S.4. 생성 이미지의 다섯 범주 특이성 | 자연은 측정 beta, 생성은 동일 guiding encoder 예측으로 다시 정렬. 양쪽에 같은 CoCa ViT-L/14, 부록의 37개 프롬프트, 최고 단일 코사인 프롬프트의 5-way 범주를 적용했다. 범주별 softmax 합산과 다른 규칙이다. | 얼굴·장소의 평균 효과는 원문 방향. 신체·글자의 평균 생성 우위는 미재현. Food 및 Mean5 미평가. 아래 재계산 참조. |
-| Fig. 5, Table 2, S.20–S.23, S.5 표. FFA 대 OFA | 5명 각각 25장/ROI, 같은 seed baseline 및 나머지 4개 encoder의 예측. 목표 반응 증가는 20/20쌍, 상대 선택성은 OFA 20/20, FFA 11/20. 사진 같은 얼굴의 CoCa FFA 우위와 추상 얼굴 형태의 OFA 우위는 전 seed에서 각각 5/5명이지만 상위 5장에서는 각각 2/5명. | 모델 간 전이는 부분 재현. 원문 질문의 ‘동물’과 ‘추상 도형·선’은 현재 얼굴 한정 프롬프트보다 넓다. Table 2 사람 응답률 및 NeuroGen 비교는 미검증. |
-| Fig. 6, S.24. OPA 군집 | 정규화한 voxel별 readout 방향에 두 vMF 성분. 공개 checkout에 세부 군집 스크립트가 없어 농도·초기화 등은 자체 고정. 재적합 배정이 일치했고 독립 OOD에서 후방−전방 반응의 예측·실측 r=0.542–0.619. | 기능적 차이를 예측하는 두 집합은 확인. 좌표는 군집 이름을 붙이는 데 썼으므로 양의 전후 중심 차이는 독립 검증 지표가 아니다. 반구 내 y 분리 확률은 0.494–0.940. 공통 해부학 경계는 미확인. |
-| Fig. 8, Table 4, S.25–S.26, S.7 표. OPA 의미 분화 | 기존 CoCa는 전방의 자연·원경 방향이 각각 5/5명, 후방의 실내 방향 4/5명. 각짐은 생성과 자연 검색 방향이 달랐고 네 속성 모두 Holm p=0.25. 이번에는 별도 자극에서 실측 beta의 실내·자연환경 상호작용을 계산했다. | 분포를 바꿔도 일부 의미 방향을 지지하는 관찰. 네 속성의 행동적 재현 및 생성이 자연보다 차이를 증폭한다는 주장은 미검증. |
-| Fig. 7, Table 3, S.27–S.28, S.6 표. Food 군집 | 원문은 Jain 등의 NSD 피험자별 food 선택 voxel을 가져왔다. 배포된 LAION fLoc의 얼굴·신체·장소·글자 대비에는 이에 대응하는 독립 food 대비가 없다. | 미평가. 음성 결과로 세지 않는다. |
+We trained linear voxel readouts on normalized 512-dimensional features from frozen LAION-2B ViT-B/16. The loss was MSE, with AdamW, an exponential learning-rate schedule, and 100 epochs. Each LAION-fMRI participant contributed 4,712 unique training images and 641 shared test images. NSD used roughly 9,000 and 1,000, respectively.
 
-빈 프롬프트, SD 2.1-base 계열, 512 px, DPM-Solver++ 50 step, SAG 0.75, ROI 평균 예측에 대한 gradient는 대응한다. 논문 γ=130, 본 프로젝트 γ=100이다. 공개 README는 원래 ROI의 early-visual 성분이 유효 guidance를 줄였다고 설명하고 ViT-B에 약 100을 권한다. 이 권고는 ROI별 유효 gradient가 일치한다는 검증과 구별된다. 사용한 SD 커뮤니티 배포본의 byte 단위 동일성도 확인되지 않았다. 원문은 통상 NSD t>2, FFA/OFA 시각화·평가는 t>5인 반면 공개 예제는 t2 파일을 읽는다. 여기서는 FFA1∪FFA2, OFA, OPA 각각에 별도 fLoc z>2 및 encoder mask를 교차했다. t와 z의 숫자를 같은 문턱으로 취급할 수 없다. [공식 구현 메모](https://github.com/aluo-x/BrainDiVE/blob/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37/README.md) · [현 구현 및 마스크 검증](../replication-protocol.md) · [생성 코드](../../laion_pipeline/guidance.py)
+Normalization used training trials. We report Pearson r² and 1 − SSE/SST on fixed predictions separately. Their equivalence is unresolved by original Fig. S.19. The full spatial-gradient movies remain outside the replicated outputs.
 
-**Food 대체안.** 단순 복측 시각피질 atlas, CoCa의 food 판정 또는 같은 시험 이미지에서 food 대 비food 차이가 큰 voxel을 고르면 각각 개인별 선택성 부족, 모델 의존성, 선택과 검정의 순환성이 생긴다. 독립적인 food localizer가 가장 직접적이다. 기존 데이터만으로는 사람 주석이 있는 별도 학습 이미지로 복측피질 내 기능 ROI를 정의하고, 색상·포화도·형상·장면 구성을 맞춘 새 시험 이미지에서 평가하는 교차적합 대안이 있다. 이는 *LAION 기능적 대체 정의*로 보고해야 하며 원 NSD food mask의 직접 재현으로 합산할 수 없다. [원 Food ROI 연구](https://doi.org/10.1038/s42003-023-04546-2)
+### Generation and masks
 
-### Table 1의 재계산
+We generated 512 px images with SD 2.1-base, 50 DPM-Solver++ steps, SAG 0.75, and an empty prompt. The guidance gradient comes from the mean target prediction. The pilot used γ = 100 and the paper used γ = 130. Byte-level equivalence of the community weights and calibration of the effective gradients remain unverified.
 
-최신 20개 참가자×범주 셀을 기존 이미지별 자료에서 다시 정렬해 각 분자·분모에 대응하는 적중률을 구했다. 기존 pilot의 얼굴·장소, 100-seed 확장의 신체·글자 결과와 일치했다. 아래는 5명 동일 가중 평균(%), 마지막 열은 %p다. 원 Table 1의 S1/S2에서 생성 상위 10%−자연 상위 1%는 얼굴 +21/+23, 장소 +29/+21, 신체 +26/+9, 글자 +30/+13, 음식 +14/+10이었다. 원 참가자와 새 참가자는 대응쌍이 아니다. [개인별 수치·분모](results/table1.csv)
+The LAION-fMRI targets intersect fLoc z > 2 with the encoder axis. NSD typically used t > 2 and specified t > 5 for FFA/OFA visualization and evaluation. A food-selective ROI needs a functional contrast beyond image classifier labels or generic ventral atlas parcels. [Official implementation](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37) · [Generation code](../../laion_pipeline/guidance.py)
 
-| 범주 | 자연 전체 | 자연 상위 2% | 자연 상위 1% | 생성 상위 20% | 생성 상위 10% | 10%−1% | Holm p |
+## Table 1 pilot and 100-seed follow-up
+
+We ranked natural images by measured beta and generated images by the guiding encoder's prediction. Across 20 participant–category cells, CoCa ViT-L/14 assigned the category of the highest-cosine prompt among the original 37. The generated top 10% kept 3/25 images for face and scene and 10/100 for body and text. The natural top 1% kept 54/5,353 images.
+
+Effects are percentage points (generated minus natural), averaged over 5 participants. Comparisons to the original cohort are unpaired.
+
+| Category | All natural | Natural top 2% | Natural top 1% | Generated top 20% | Generated top 10% | 10%−1% | Holm p |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 얼굴 | 21.5 | 54.1 | 56.3 | 84.0 | 80.0 | +23.7 | .375 |
-| 장소 | 19.3 | 58.0 | 58.9 | 100.0 | 100.0 | +41.1 | .250 |
-| 신체 | 33.3 | 56.9 | 59.3 | 57.0 | 54.0 | −5.3 | 1.000 |
-| 글자 | 20.9 | 53.9 | 62.2 | 52.0 | 52.0 | −10.2 | 1.000 |
+| Face | 21.5 | 54.1 | 56.3 | 84.0 | 80.0 | +23.7 | .375 |
+| Scene | 19.3 | 58.0 | 58.9 | 100.0 | 100.0 | +41.1 | .250 |
+| Body | 33.3 | 56.9 | 59.3 | 57.0 | 54.0 | −5.3 | 1.000 |
+| Text | 20.9 | 53.9 | 62.2 | 52.0 | 52.0 | −10.2 | 1.000 |
 
-원래 생성 후보 1,000장/범주와 달리 얼굴·장소는 25장 중 3장, 신체·글자는 100장 중 10장이 상위 10%다. 자연은 5,353장 중 54장이다. 얼굴·장소의 한 장은 개인별 주 결과를 33.3%p 바꾼다. 주 대비가 양수인 사람은 얼굴 4/5, 장소 5/5, 신체·글자 각각 3/5였다. 후자의 음의 평균은 원래 기대한 전 범주 우위를 지지하지 않지만, 모집단에서 반대 방향이 확립됐다는 근거도 아니다. 후보를 정렬한 encoder 자신으로 성능 증가를 입증하면 선택 편향이 생긴다. 독립 encoder 평가는 다른 readout으로의 전이를, CoCa는 이미지의 자동 의미 분류를 측정한다. 20개 생성자–평가자 쌍은 같은 5명을 공유한다. 기존 seed 검정은 이 모델 집합에 조건부이며 참가자 수를 20으로 늘려 주지 않는다. [개인별 분할 성능과 한계](../generalization/roi/README.md)
+Face and scene followed the original direction. For body and text, the ranked generated sets had lower mean accuracy than the ranked natural sets. All four Holm-adjusted p-values exceeded .05. One selected face or scene image changes individual accuracy by 33.3 points. The later paper-scale comparison uses a different candidate pool. [Participant scores and denominators](results/table1.csv) · [Paper-scale comparison](../generation_audit/paper_scale/results.md)
 
-## 원 발견에 대한 실측 fMRI 검증
+## FFA/OFA transfer and OPA image content
 
-이전 60개 encoder 점수에서 의미 선택성을 추론하는 대신, **공개 사람 작성 캡션으로 나눈 이미지에 대해 실제 측정 beta의 ROI×자극 상호작용**을 계산했다. 공개 캡션은 원 Table 2·4와 별개인 기존 자료다. 1,492개 공유 이미지에서 이미지당 사람 캡션 5개 중 2개 이상에 고정 어휘가 언급된 경우만 사용했다. 양쪽에 해당하거나 어느 쪽에도 해당하지 않는 이미지는 제외했다. 양측 각각 최소 5장을 요구했다. 학습에 쓰인 unique 이미지로부터 고정한 OPA 군집에 공유 이미지가 유입되지 않았고, 각 beta는 정규화에 사용된 학습 이미지와 분리된 공식 시험 캐시에서 읽었다. NSD 행은 **LAION-fMRI 참가자가 본 NSD 출처 이미지**다. 모든 source가 같은 5명에 해당한다. [사전 고정 계획](analysis-plan.md) · [캡션 배포 문서](https://laion-fmri.hebartlab.com/stimulus_derivatives.html)
+Target gains were positive in 20/20 guide–evaluator pairs for FFA and OFA. Relative selectivity was positive in 20/20 pairs for OFA and 11/20 for FFA. These 20 guide–evaluator pairs are not independent; they reuse the same five participants.
 
-- **H1**은 얼굴−장소 ROI 대비가 얼굴 단서 이미지에서 장소 단서 이미지보다 큰지 평가한다.
-- **H2**는 FFA−OFA 대비가 얼굴 단서 이미지에서 추상 도형 단서 이미지보다 큰지 평가한다.
-- **H3**는 후방−전방 OPA 대비가 실내 단서 이미지에서 야외 자연 단서 이미지보다 큰지 평가한다.
+Across all seeds, CoCa contrasts for realistic faces and abstract face shapes followed the original direction in 5/5 participants for each attribute. That fell to 2/5 for each on the top five. Original Table 2 used observer responses and asked about animals and abstract shapes or lines more broadly. NeuroGen remains unevaluated.
 
-셀은 **양측 이미지 수, 상호작용 평균 [개별 95% CI], Holm p** 순서다. 추정할 수 있는 조건을 빠짐없이 표시했다. 단위는 학습 trial로 정규화한 beta다.
+For OPA, we recovered the normalized-weight partitions. Angularity changed sign between generated and retrieved images (Holm p = 0.25 for all four generated attributes). Shared anatomy, correspondence with the original clusters, and observer-rated semantic differences remain unverified.
 
-| 자극 출처 | H1 얼굴·장소 | H2 FFA–OFA | H3 OPA |
+## Measured fMRI
+
+The prespecified secondary analysis used 1,492 shared images. For each comparison, we kept images with exactly one cue and required whole-word matches in at least 2 of 5 human captions and at least 5 images per group. Betas come from official held-out caches. The 4,712 unique images used to define the OPA clusters were disjoint from the shared stimuli. NSD in the table denotes source images viewed by the same LAION-fMRI participants.
+
+- H1 compares face minus scene responses on face-cued and place-cued images.
+- H2 compares FFA minus OFA responses on face-cued and abstract-shape-cued images.
+- H3 compares posterior minus anterior OPA responses on indoor-cued and outdoor-nature-cued images.
+
+The cells give image counts, group interaction [95% pointwise CI], and Holm p. [Analysis plan](analysis-plan.md)
+
+| Stimulus source | H1 Face versus scene | H2 FFA–OFA | H3 OPA |
 |---|---|---|---|
-| **OOD 371장, 주 분석** | 1/22, 추정 보류 | 1/60, 추정 보류 | 11/12, **+0.275 [0.189, 0.361], .1875** |
-| LAION 641장 | 12/62, +0.953 [0.847, 1.060], .5625 | 12/10, −0.032 [−0.239, 0.174], 1.000 | 22/14, +0.072 [0.054, 0.090], .5625 |
-| NSD 240장 | 6/48, +0.800 [0.695, 0.904], .5625 | 6/0, 추정 보류 | 23/8, +0.245 [0.114, 0.375], .5625 |
-| THINGSplus 240장 | 0/8, 추정 보류 | 0/2, 추정 보류 | 7/2, 추정 보류 |
+| **OOD 371 images, primary analysis** | 1/22, estimate unavailable | 1/60, estimate unavailable | 11/12, **+0.275 [0.189, 0.361], .1875** |
+| LAION 641 images | 12/62, +0.953 [0.847, 1.060], .5625 | 12/10, −0.032 [−0.239, 0.174], 1.000 | 22/14, +0.072 [0.054, 0.090], .5625 |
+| NSD 240 images | 6/48, +0.800 [0.695, 0.904], .5625 | 6/0, estimate unavailable | 23/8, +0.245 [0.114, 0.375], .5625 |
+| THINGSplus 240 images | 0/8, estimate unavailable | 0/2, estimate unavailable | 7/2, estimate unavailable |
 
-OOD H3의 참가자별 효과는 Sub-01 +0.299, 03 +0.318, 05 +0.326, 06 +0.275, 07 +0.156이다. 실내−자연 단순 효과는 평균 후방 +0.103, 전방 −0.171이었고 Sub-01에서는 두 군집 모두 음수였다. LAION·NSD에서도 상호작용은 5/5명이 양수였지만 두 군집의 평균 단순 효과가 모두 양수였다. 따라서 세 분포에서 같은 상대적 대비가 관찰됐다는 것이 가장 좁은 결론이다. H1의 얼굴/장소 ROI 단순 효과는 LAION +0.561/−0.393, NSD +0.319/−0.481이었다. H2는 유일하게 추정 가능한 LAION에서도 방향 일치가 3/5명에 그쳤다. [개인별 단순 효과와 상호작용](results/participants.csv) · [제외 이미지 수, CI 및 검정](results/contrasts.csv)
+OOD H3 was positive in all participants. Mean indoor-minus-nature effects were +0.103 in posterior OPA and −0.171 in anterior OPA, with both negative in Sub-01. H2 was estimable only in LAION, where 3/5 participants agreed in direction.
 
-공식 OOD를 주 분석으로 고정했고 나머지 세 출처는 참고 분석이다. 양측 정확 부호반전은 5명, 32개 조합이며 최소 p=.0625다. 추정 보류 칸은 보정에만 p=1로 포함해 Holm 가족 크기 3과 9를 유지했다. 미보정 근사 t 구간이 0을 제외해도 정확 검정이 유의해지는 것은 아니다. 정해진 어휘가 캡션에 없다는 사실은 이미지에 얼굴이나 장소가 없음을 뜻하지 않는다. 언급 기반 그룹은 얼굴의 사실성·거리·인공성, 색상, 공간주파수, 화면 구성, 피사체 크기 등을 통제하지 않는다. 추론은 관측된 자극에 조건부이고 작은 셀은 한 이미지에 민감하다. 참가자별 ROI 크기·측정 신뢰도와 서로 다른 이미지 반복 수도 효과 비교에 영향을 줄 수 있다.
+The primary OOD family has 3 slots and the reference family has 9. Unavailable cells enter Holm adjustment as p = 1 only. The exact test uses 32 sign assignments, with a minimum two-sided p of .0625. The unadjusted t intervals use a different reference distribution. [Participants and simple effects](results/participants.csv) · [Contrasts and exclusions](results/contrasts.csv)
 
-## 사전학습 중복과 독립성
+### Stimulus and model overlap
 
-데이터셋 제작진은 LAION-natural의 모체를 LAION-2B로 명시한다. 이 프로젝트의 encoder와 CoCa도 LAION-2B 계열이다. 따라서 일반화 분할에서 fMRI 학습·시험 이미지 ID가 겹치지 않는다는 검사는 backbone과 평가 모델이 이전에 시험 픽셀 또는 유사 이미지를 보았는지 판별하지 못한다. SD 2.1 계열의 웹 사전학습도 독립적인 의미 평가를 보장하지 않는다. 현 자극 메타데이터에는 내부 이미지명·출처·참가자·공유 여부·반복 수가 있고, 사용한 가중치별 **실제 노출 목록과의 일대일 대조값은 없다**. 출처 중복은 확인되나 개별 이미지 암기율·중복률은 미상이다. NSD/THINGS/OOD를 자동으로 사전학습 비노출 집합으로 간주하지 않았다. [자극 출처](https://laion-fmri.hebartlab.com/stimulus_data.html) · [데이터셋 FAQ](https://laion-fmri.hebartlab.com/faq.html) · [encoder 모델 카드](https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K) · [CoCa 모델 카드](https://huggingface.co/laion/CoCa-ViT-L-14-laion2B-s13B-b90k)
+Realism, distance, naturalness, and other visual properties can vary together across caption groups. LAION-natural and the encoder and CoCa weights draw from the LAION-2B family. Disjoint fMRI split IDs leave pretraining exposure unresolved. H3 uses human captions and measured betas within clusters defined by the model.
 
-이번 H1–H3의 자극 분류와 반응값에는 CoCa나 encoder 예측이 들어가지 않는다. H1·H2 ROI는 독립 localizer, H3의 voxel 배정은 기존 CLIP 기반 readout에 의존한다. 따라서 H3에서도 **검증 반응**을 독립시킨 것이지 군집 발견까지 모델과 독립시킨 것은 아니다. 외부 원본 ID/URL 및 해시가 제공되면 정확 일치와 perceptual-hash 근접 일치를 구분하고 대상 이미지 수, 매칭 가능 분모, 미해결 비율을 출처별 공개할 수 있다. 해시 비일치는 변형본이나 재게시본 비노출의 증명이 아니다.
+## Replay
 
-**재계산.** 사전에 Git에 고정한 분석계획은 `03bd387`이다. 과거 프로젝트 결과가 알려진 상태에서 고정한 이차분석이며 외부 등록된 신규 확증 실험은 아니다. 공식 `download_captions`로 기존 배포 캡션을 프로젝트의 무시된 캐시에 별도 저장했다. 원 캡션·작성자 ID·이미지는 배포 결과물에 포함하지 않았다. 원자료가 있는 호스트에서 다음 명령의 마지막 인수를 새 디렉터리로 지정한다.
+The analysis plan was fixed at `03bd387` after prior project results were known. Use the official `download_captions` release in a Git-ignored cache and supply a new output directory. The shared outputs omit original captions, author IDs, and images.
 
 ```bash
 /venv/braindive/bin/python -m laion_pipeline.semantic_audit cache/submission_audit/stimuli/task-images_desc-captions.csv references/submission_audit/new_results
 ```
+
+[Priorities for follow-up validation](priorities.md) · [Participant-level split performance and limitations](../generalization/roi/README.md)
+
+[NeurIPS publication](https://proceedings.neurips.cc/paper_files/paper/2023/hash/ef0c0a23a1a8219c4fc381614664df3e-Abstract-Conference.html) · [Official implementation notes](https://github.com/aluo-x/BrainDiVE/blob/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37/README.md) · [Original study on the Food ROI](https://doi.org/10.1038/s42003-023-04546-2) · [Caption release documentation](https://laion-fmri.hebartlab.com/stimulus_derivatives.html) · [Stimulus sources](https://laion-fmri.hebartlab.com/stimulus_data.html) · [Dataset FAQ](https://laion-fmri.hebartlab.com/faq.html) · [Encoder model card](https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K) · [CoCa model card](https://huggingface.co/laion/CoCa-ViT-L-14-laion2B-s13B-b90k)
+

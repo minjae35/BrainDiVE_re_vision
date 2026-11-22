@@ -1,9 +1,29 @@
 # Independent mapping measurements in the frozen OPA partition
 
-This exploratory plan follows the measured H3 results and precedes extraction of pRF values. Use the five original replication-checkpoint partitions and their original beta-grid OPA definition. Keep every participant and both hemispheres. The unit for population summaries is the participant.
+We specified this exploratory analysis after the measured H3 results and before extracting pRF values. Use the five original replication-checkpoint partitions and their beta-grid OPA definition, retaining all participants and both hemispheres. Population summaries use participants as the sampling units.
 
-- Use the provider's volumetric paradigm-best, dnhrf, filtered parameters on the participant T1w 1.778-mm grid. Verify all affines at grid corners against the beta reference, the entire higher-visual column mapping against the saved OPA coordinates, and mask membership against the frozen target lists. Use the original native x sign to identify hemisphere. Report total, any unfiltered fit, and jointly valid voxel counts. Require finite eccentricity, angle, centre SD, in-sample R² and extrapolated r2cv, positive centre SD, and a labeled filtered winner. Report failed fits and loss under the release filter separately.
-- Within each hemisphere and cluster report median eccentricity and excitatory centre SD (degrees of visual angle), in-sample R², extrapolated r2cv, measured cross-half prediction score and data noise ceiling for the selected paradigm. Show selected paradigm composition. Summarize polar angle on the unit circle, including the mean resultant length. Zero is rightward, 90° upward. Use the mean lower-field component (−sin angle) for a comparable angular endpoint across hemispheres. Report the contralateral component descriptively, with horizontal direction reflected for the right hemisphere. A near-zero resultant makes its mean direction uninformative.
-- Compute posterior minus anterior within hemisphere. Average the two differences equally within each person. Report five effects (eccentricity, SD, lower-field component, r2cv, valid fraction) with pointwise participant t intervals, exact two-sided participant sign flips, and Holm adjustment over these five exploratory endpoints. No voxelwise tests. Require five jointly valid voxels per cell for parameter contrasts and both hemispheres per person. Coverage always uses the full frozen denominator. No incomplete-person group inference.
-- Assess size imbalance by subsampling equal valid counts without replacement within hemisphere (500 draws, fixed seed); evaluate sampling effects on the same parameter contrasts. Inspect centroid separations and quality/winner composition. As descriptive common-support checks, pair valid voxels without replacement within hemisphere, first within 3 beta voxel widths in native 3D, then with the same distance limit, winning paradigm and absolute r2cv difference ≤.05. Use shortest eligible distances first with column-order tie breaks. Report pair counts, centroid differences, distances and contrasts; require ≥5 pairs per hemisphere. These are local-overlap comparisons, conditional on validity and not causal adjustments.
-- No H3 re-estimation, prediction, new clustering, image generation or model fits. The mapping task probes retinotopic position and size. It cannot establish an indoor/outdoor mechanism or validate OOD semantic transfer.
+## Align maps and count valid voxels
+
+Use the provider's volumetric paradigm-best, dnhrf, filtered parameters on each participant's 1.778-mm T1w grid. Check affines at the grid corners against the beta reference, the entire higher-visual column mapping against the saved OPA coordinates, and mask membership against the frozen target lists. Use the sign of native x to identify hemisphere.
+
+Require finite eccentricity, angle, centre SD, in-sample R² and extrapolated r2cv, with positive centre SD and a labeled filtered winner. Report the total, voxels with any unfiltered fit, and jointly valid voxels. Count failed fits separately from voxels removed by the release filter.
+
+## Measure cluster differences within each hemisphere
+
+For each cluster, report median eccentricity and excitatory centre SD in degrees of visual angle. Summarize in-sample R², extrapolated r2cv, measured cross-half prediction score, data noise ceiling, and winning paradigm composition.
+
+Summarize polar angle on the unit circle, including mean resultant length. Zero points rightward and 90° points upward. Report the mean lower-field component (−sin angle) across hemispheres and the contralateral component descriptively, reflecting horizontal direction for the right hemisphere. A near-zero resultant makes the mean direction uninformative.
+
+## Participant summaries and tests
+
+Compute posterior minus anterior within hemisphere, then average the two differences equally within each participant. Parameter contrasts require 5 jointly valid voxels per cell and both hemispheres. Coverage uses the full frozen denominator. Require all five participants to have complete data for group inference.
+
+Report eccentricity, centre SD, lower-field component, r2cv, and valid fraction with pointwise participant t intervals and exact two-sided participant sign flips. Apply Holm correction over the five exploratory endpoints. The tests operate at the participant level.
+
+## Sensitivity to count and location
+
+Subsample equal valid voxel counts without replacement within each hemisphere (500 draws, fixed seed) and repeat the parameter comparisons. Inspect centroid separation, fit quality, and winner composition.
+
+Pair valid voxels without replacement within hemisphere, first within 3 beta voxel widths in native 3D. Repeat with the same distance limit, a shared winning paradigm, and absolute r2cv difference ≤ .05. Start with the shortest eligible distances and break ties by column order. Require at least five pairs per hemisphere and report pair counts, centroid differences, distances, and contrasts.
+
+These comparisons describe local overlap conditional on fit validity. The analysis is limited to existing measures of retinotopic position and size in the frozen clusters. Testing an indoor/outdoor mechanism or OOD semantic transfer would require different evidence.

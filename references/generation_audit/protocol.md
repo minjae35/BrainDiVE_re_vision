@@ -1,6 +1,6 @@
 # Prospective Table 1 candidate-pool and guidance comparison
 
-**Status.** Design for author approval. The γ=100 pilot and its finite-pool audit were known when the design was written. All future images and scores are unobserved. Record this Git revision with the run. Any amendment needs a dated rationale and separate results. The historical Table 1 comparison remains primary for the completed replication.
+**Status.** Archived design for the completed paper-scale run. We prepared this protocol after the γ = 100 pilot and its finite-pool audit, but before generating the γ = 130 images. The completed run and its results are reported separately. Any later amendment should have a dated rationale and be reported separately. The historical Table 1 comparison remains primary for the completed replication.
 
 ## Cells and estimands
 

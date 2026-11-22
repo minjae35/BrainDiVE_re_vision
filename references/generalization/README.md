@@ -1,25 +1,31 @@
-# LAION-fMRI에서 BrainDiVE encoder의 분할 간 일반화
+# Encoder generalization across LAION-fMRI splits
 
-CLIP 특징 군집 하나를 통째로 제외하면 다섯 참가자 모두에서 encoder 예측 성능이 하락했다. 371장의 OOD 이미지를 합쳤을 때는 Random과 비슷한 평균 Pearson r²를 보였지만, 예측 반응의 절대 오차까지 반영하는 OLS R²는 다섯 명 모두 낮아졌다. 이 결과의 대상은 자연·OOD 시험 자극에 대한 higher-visual voxel의 측정 fMRI 반응이다.
+Holding out a CLIP feature cluster reduced both measures of fMRI prediction accuracy in all five participants. On the 371 pooled OOD images, Pearson r² was close to Random (0.1740 vs 0.1762) and fixed-prediction OLS R² was lower (0.1317 vs 0.1704).
 
-## 설계와 주 결과
+## Readouts and data splits
 
-참가자별로 frozen OpenCLIP ViT-B/16과 선형 readout을 사용했다. 모든 비교는 사전에 고정한 epoch 100의 결과다. 세션별 beta 정규화는 해당 분할의 학습 trial에서 계산했고, 같은 이미지의 반복 제시는 한쪽 분할에만 포함해 평균했다. 참가자별 일반 자극 5,833장에서 Random은 무작위 5-fold, Cluster는 CLIP 특징 k-means 군집 5개를 차례로 제외한다. Tau는 전체 분포 차이를 작게 유지하면서 가까운 학습 이웃을 줄인 단일 분할이다. OOD는 일반 자극 5,833장 전부로 학습하고 다섯 명에게 공통인 별도 371장으로 평가했다. [공식 분할 문서](https://laion-fmri.hebartlab.com/train_test_splits.html)
+We evaluated the prespecified epoch-100 linear readouts on frozen OpenCLIP ViT-B/16 features against measured higher-visual fMRI responses. For each split, we normalized session betas using training trials, kept repeats of an image in the same partition, and averaged them per image.
 
-**Table 1. 참가자별 평균 voxel 점수.** 각 셀은 Pearson r² / OLS R²다. Pearson r²는 시험 이미지에 걸친 voxel별 상관의 제곱, OLS R²는 같은 예측에 대한 1 − SSE/SST다. 시험 데이터에 기울기나 절편을 다시 맞추지 않았다. 먼저 voxel을, Random·Cluster에서는 이어서 다섯 fold를 동일 가중했다. 마지막 행은 참가자 동일 가중 평균이다. [참가자별 수치](participants.csv) · [60개 분할별 수치](folds.csv)
+| Split | Test set |
+|---|---|
+| Random | One of 5 random folds over 5,833 standard stimuli |
+| Tau | Images selected to have fewer close training neighbors while limiting overall distribution shift |
+| Cluster | One of 5 k-means clusters of the standard stimuli, held out in turn |
+| OOD | 371 separate images shared by all five participants, with training on all 5,833 standard stimuli |
 
-| 참가자 | Random | Tau | Cluster | OOD |
+[Official splits](https://laion-fmri.hebartlab.com/train_test_splits.html)
+
+## Prediction scores
+
+Pearson r² is the squared voxel-wise correlation. OLS R² is 1 − SSE/SST evaluated on the fixed predictions. We averaged voxels equally, then the five folds equally within each person for Random and Cluster, and finally the five participants equally. [Participant scores](participants.csv) · [All 60 splits](folds.csv)
+
+| Mean across participants | Random | Tau | Cluster | OOD |
 |---|---:|---:|---:|---:|
-| Sub-01 | 0.1469 / 0.1398 | 0.1479 / 0.1390 | 0.0985 / 0.0747 | 0.1461 / 0.0810 |
-| Sub-03 | 0.2056 / 0.2006 | 0.2030 / 0.1981 | 0.1354 / 0.1035 | 0.2126 / 0.1767 |
-| Sub-05 | 0.1699 / 0.1637 | 0.1649 / 0.1579 | 0.1141 / 0.0862 | 0.1773 / 0.1381 |
-| Sub-06 | 0.1807 / 0.1756 | 0.1775 / 0.1725 | 0.1182 / 0.0930 | 0.1633 / 0.1283 |
-| Sub-07 | 0.1781 / 0.1722 | 0.1761 / 0.1692 | 0.1164 / 0.0891 | 0.1708 / 0.1346 |
-| **평균** | **0.1762 / 0.1704** | **0.1739 / 0.1674** | **0.1165 / 0.0893** | **0.1740 / 0.1317** |
+| Pearson r² / OLS R² | 0.1762 / 0.1704 | 0.1739 / 0.1674 | 0.1165 / 0.0893 | 0.1740 / 0.1317 |
 
-**Table 2. 참가자 내 분할 차이(해당 조건 − Random).** 독립 분석 단위는 참가자 5명이다. p값은 참가자 차이의 부호 교환가능성을 가정한 양측 정확 부호반전 검정(32개 조합)으로 계산하고 여섯 대비에 Holm 보정을 적용했다. 95% CI는 참가자별 대응 차이의 평균에 대한 개별 t 구간(df=4)이다. [대비별 통계](contrasts.csv)
+The paired changes below use Random as the reference. Two-sided exact tests enumerate 32 sign assignments across five participants, so the smallest attainable exact p is 0.0625. Holm correction covers six contrasts, and the confidence intervals are unadjusted paired t intervals (df = 4). All corrected p-values exceeded 0.05. The Tau and OOD Pearson r² intervals leave room for differences in either direction. [Contrast results](contrasts.csv)
 
-| 지표 | 조건 | 평균 차이 | 95% CI | Random보다 높은 참가자 | 정확 p | Holm p |
+| Metric | Condition | Mean difference | 95% CI | Participants with scores above Random | Exact p | Holm p |
 |---|---|---:|---:|---:|---:|---:|
 | Pearson r² | Tau | −0.0024 | [−0.0050, +0.0003] | 1/5 | 0.1250 | 0.375 |
 | Pearson r² | Cluster | −0.0597 | [−0.0698, −0.0496] | 0/5 | 0.0625 | 0.375 |
@@ -28,51 +34,36 @@ CLIP 특징 군집 하나를 통째로 제외하면 다섯 참가자 모두에�
 | OLS R² | Cluster | −0.0811 | [−0.0954, −0.0668] | 0/5 | 0.0625 | 0.375 |
 | OLS R² | OOD | −0.0386 | [−0.0569, −0.0203] | 0/5 | 0.0625 | 0.375 |
 
-참가자 5명에서 이 양측 정확 검정의 최소 p는 0.0625다. 여섯 대비 모두 보정 후 유의하지 않았다. 일부 CI에서 0이 제외되는 이유는 CI가 참가자 차이의 근사 정규성을 가정하는 미보정 구간인 데 있다. 이 표본에서 효과의 크기와 방향은 관찰할 수 있으나, 작은 Tau 차이나 OOD Pearson 차이를 동등성의 증거로 해석할 수는 없다. 추론은 사용한 자극과 공식 분할에 조건부다. OOD와 Random은 학습 장수와 시험 자극 구성이 함께 바뀌므로 그 차이는 OOD 자극만의 인과 효과가 아니다.
+![Split scores and within-participant differences from Random](generalization.png)
 
-![분할별 점수와 Random 대비 참가자 내 변화](generalization.png)
+Points show individuals and diamonds show group means. The lower panels show the paired differences and 95% CIs. [Vector PDF](generalization.pdf)
 
-**Figure 1.** 위쪽은 참가자별 점수와 5명 평균(검은 마름모), 아래쪽은 Table 2의 대응 평균 차이와 95% CI다. [벡터 PDF](generalization.pdf)
+## Cluster holdout
 
-## Cluster 하락의 근거와 해석
+All 25 Cluster folds scored below their participant's Random mean, including the 5 trained on more images. Training sets contained 4,298–5,231 images for Cluster and 4,666–4,667 for Random. Weighting Cluster folds by test-set size gave 0.1159 / 0.0884.
 
-- **관찰.** Cluster 25개 fold 모두에서 두 점수가 해당 참가자의 Random 5-fold 평균보다 낮았다. Cluster의 학습 자극은 fold당 4,298–5,231장, Random은 4,666–4,667장이었다. 참가자별 Random 평균보다 학습 자극이 많은 Cluster fold 5개에서도 하락했다. 시험 장수로 fold를 가중해도 Cluster 평균은 0.1159 / 0.0884로 주 결과와 비슷했다.
-- **관찰.** 공개된 단위 정규화 CLIP ViT-H/14 특징에서 각 시험 이미지와 가장 가까운 학습 이미지의 코사인 유사도를 계산했다. 평균은 Random 0.6404, Tau 0.5872, Cluster 0.5810이었다. 측정된 시험 beta의 voxel별 이미지 간 분산을 평균하면 각각 0.3104, 0.3115, 0.2914였다. Cluster의 최근접 유사도와 반응 분산은 5명 모두 Random보다 낮았다. 이 특징은 분할을 진단하는 데 사용했으며, 실제 encoder의 backbone은 ViT-B/16이다. [분할별 진단값](folds.csv)
-- **해석.** 특정 특징 영역 전체가 학습에서 빠지고, 각 시험 fold가 한 군집 안에서의 변화만 평가하는 설계는 두 점수의 동반 하락과 부합한다. Tau에서도 이웃 유사도는 거의 같은 폭으로 떨어졌지만 성능 변화는 작았다. 이웃 하나의 거리나 학습 장수만으로 Cluster 하락을 설명하기 어렵다. 특징 영역의 공백, 시험 반응 범위, 측정 신뢰도의 기여는 이 60개 실행에서 독립적으로 조작되지 않았다.
+| Diagnostic | Random | Tau | Cluster |
+|---|---:|---:|---:|
+| Mean nearest-training-image cosine in released CLIP ViT-H/14 space | 0.6404 | 0.5872 | 0.5810 |
+| Mean test response variance | 0.3104 | 0.3115 | 0.2914 |
 
-## OOD에서 상관과 절대 예측력이 갈라진 이유
+Tau and Cluster had similar nearest-neighbor similarities, but scores dropped farther with Cluster. The design leaves the separate contributions of feature coverage, response range, and measurement reliability unresolved.
 
-**관찰.** Pearson r² − OLS R²의 5명 평균은 Random에서 0.0059, OOD에서 0.0423이었다. Pearson r²는 예측에 상수를 더하거나 배율을 바꿔도 같고, 상관의 부호도 지운다. OLS R²에는 이 오차가 남는다. OOD 전체에서 부호를 유지한 voxel별 Pearson r의 평균은 +0.3801이었다.
+## OOD error and stimulus types
 
-기존 epoch-100 checkpoint로 시험 이미지만 추론했다. 참가자별 371장 전체에서 재계산한 두 지표의 voxel 벡터가 저장본과 일치하는지 먼저 검증했다(절대·상대 허용오차 각각 0.00002). voxel별로 예측·측정의 표준편차 비를 q, 부호 있는 상관을 r, 평균 예측 오차를 측정 표준편차로 나눈 값을 b라고 하면 **r² − R² = b² + (q − r)²**이다. 이 항등식을 측정값에 적용하면 OOD 격차 0.0423 중 **0.0322(76.2%)는 평균 수준 오차**, **0.0101은 배율과 상관의 불일치**에서 나왔다. 76.2%의 분모는 OOD 내부의 두 지표 차이다. 어느 자극 특징이나 생리 요인이 평균 오차를 유발했는지는 이 분해로 식별되지 않는다. [참가자·유형별 분해](ood_types.csv)
+For fixed predictions, r² − R² = b² + (q − r)². Here r is signed Pearson correlation, q is the predicted-to-measured SD ratio, and b is signed mean prediction error divided by the measured SD.
 
-**Table 3. 공식 OOD 유형별 기술 통계.** 각 유형의 이미지 안에서 voxel별 점수를 다시 계산한 뒤 참가자를 동일 가중했다. 371장을 합친 결과에는 유형 사이의 반응 변화도 들어가므로 마지막 행은 위 행의 가중평균으로 계산할 수 없다.
+The mean gap rose from 0.0059 in Random to 0.0423 in OOD. Mean error accounted for 0.0322 (76.2%) of the OOD gap, with 0.0101 from the scale–correlation term. Mean signed OOD Pearson r was +0.3801. The decomposition quantifies the mean error, leaving its source open. Recomputed test-only voxel vectors matched the stored values within absolute and relative tolerances of 0.00002 each.
 
-| 유형 | 이미지 수 | Pearson r² | OLS R² | 부호 있는 Pearson r |
-|---|---:|---:|---:|---:|
-| cropped | 60 | 0.1210 | 0.0297 | 0.2934 |
-| gabor | 10 | 0.1754 | −0.5770 | 0.0918 |
-| gaudy | 24 | 0.1248 | −0.0209 | 0.2733 |
-| illusion-classic | 21 | 0.1061 | −0.2339 | 0.2142 |
-| illusion-natural | 8 | 0.2504 | −0.2218 | 0.3432 |
-| relations | 72 | 0.1386 | 0.0882 | 0.3217 |
-| selfmade | 30 | 0.1603 | 0.0192 | 0.3391 |
-| shape | 82 | 0.0787 | −0.1418 | 0.2106 |
-| unusual | 64 | 0.1600 | 0.0802 | 0.3360 |
-| **전체** | **371** | **0.1740** | **0.1317** | **0.3801** |
+![Participant distributions of both scores by OOD stimulus type](ood_types.png)
 
-Gabor, 두 illusion 유형, shape에서는 5명 모두 평균 OLS R²가 음수였다. 해당 유형의 시험 평균 반응을 기준으로 정규화한 잔차가 컸다는 뜻이다. 이미지 8–10장의 유형에서는 표본 상관의 제곱이 우연히 커지기 쉬우며 유형별 분산도 다르므로 성능 순위를 확정하기 어렵다. 유형별 결과는 탐색적 기술치로 제시했다.
+Mean OLS R² was negative for Gabor, both illusion types, and shape in all five participants. Estimates by type are exploratory, particularly for types with 8–10 images. The pooled score includes variation between types. [Type-wise values and decomposition](ood_types.csv) · [Vector PDF](ood_types.pdf)
 
-![OOD 유형별 두 점수의 참가자 분포](ood_types.png)
+## Scope and replay
 
-**Figure 2.** 괄호 안은 각 유형의 이미지 수다. 각 점은 참가자 한 명, 마름모는 5명 평균이다. 두 지표의 가로축 범위는 다르다. [벡터 PDF](ood_types.pdf)
+The replication readouts used 4,712 unique training images and 641 shared test images (Pearson r² 0.2159–0.2829, mean 0.2571). Comparing those scores with the official splits mixes changes in test composition, repetitions, and normalization. OOD and Random differ in both training size and test composition. [Replication design](../replication-protocol.md) · [ROI analysis](roi/README.md) · [Paper-scale Table 1](../generation_audit/paper_scale/results.md)
 
-## Replication과의 연결
+From the project root, run `python -m laion_pipeline.generalization_analysis <new_output_directory>` in the braindive environment. The command reads archived inputs and uses CUDA only for OOD test inference.
 
-Replication의 encoder는 참가자별 unique 자연 이미지 4,712장으로 학습해 공유 LAION 이미지 641장에서 평균 Pearson r² 0.2159–0.2829(5명 평균 0.2571)를 기록했다. 이번 Random 평균은 0.1762였다. 시험 이미지 구성·반복 수·정규화에 쓰이는 학습 trial이 달라 두 수치의 단순 차이를 분할 효과로 추정할 수 없다. 일반화 해석에는 Table 2의 공식 분할 간 참가자 내 비교를 사용했다. [Replication 설계](../replication-protocol.md) · [BrainDiVE 원논문](https://arxiv.org/pdf/2306.03089)
+[Original BrainDiVE paper](https://arxiv.org/pdf/2306.03089)
 
-기존 이미지 생성 실험에서 얼굴·장소는 범주 선택성의 예상 방향을 보였고, 100-seed 신체·글자는 측정 상위 자연 이미지 대비 생성 우위가 재현되지 않았다. FFA–OFA 독립 평가에서는 양쪽 목표 반응이 20/20 생성자–평가자 조합에서 상승했으며, 상대 선택성은 OFA 20/20, FFA 11/20이었다. OPA 군집 차이는 기존 공유 자연 자극에서 예측–실측 상관 r=0.622–0.766이었다. 생성 이미지의 반응값은 encoder 예측이었다.
-
-이번 60개 실행은 **공식 시험 자극에 대한 encoder의 측정 fMRI 예측 성능**을 검증했다. higher-visual voxel 평균에서 개별 ROI의 선택성이나 diffusion 생성 효과를 직접 추론할 수 없다. 남은 질문은 Cluster·OOD에서 ROI별 예측 정확도와 ROI 간 대비가 유지되는지, 그리고 다른 분할로 학습한 encoder의 guidance가 기존 의미 차이를 만들어 내는지다. 생성 자극 자체의 뇌 반응에 관한 결론에는 그 자극에 대한 독립 실측이 필요하다.
-
-**재현.** 저장된 입력을 읽어 표와 그림을 새 디렉터리에 작성한다. 프로젝트 루트에서 braindive Python으로 `python -m laion_pipeline.generalization_analysis <새 출력 디렉터리>`를 실행한다. OOD 부분만 CUDA 추론을 사용하며 모델 적합이나 diffusion 샘플링 단계는 없다.
