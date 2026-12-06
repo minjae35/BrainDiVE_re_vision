@@ -1,0 +1,11 @@
+{
+  "study": "~/data/BrainDiVE-archive",
+  "shared": "~/data/laion/base",
+  "supplement": "~/data/laion/supplement",
+  "workspace": "~/braindive-runtime",
+  "staging": "~/braindive-staging",
+  "loader": "~/src/LAION-fMRI",
+  "original": "~/src/BrainDiVE",
+  "python": "~/envs/braindive/bin/python",
+  "model_cache": "~/.cache/huggingface/hub"
+}

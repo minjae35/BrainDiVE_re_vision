@@ -10,7 +10,8 @@ import nibabel as nib
 import numpy as np
 import torch
 
-PROJECT = Path("/workspace/BrainDiVE_re_vision")
+PROJECT = Path(__file__).resolve().parents[1]
+from laion_fmri._paths import betas_path
 if str(PROJECT) not in sys.path:
     sys.path.insert(0, str(PROJECT))
 
@@ -59,9 +60,7 @@ class Sub01IndexAndMask(unittest.TestCase):
         self.assertEqual(len(higher), int(brain.sum()))
         self.assertGreater(int(higher.sum()), 0)
         beta = nib.load(
-            "/workspace/datasets/LAION-fMRI/derivatives/glmsingle-tedana/sub-01/"
-            "ses-01/func/sub-01_ses-01_task-images_space-T1w_stat-effect_"
-            "desc-SingletrialBetas_statmap.nii.gz"
+            betas_path(self.subject._data_dir, "sub-01", "ses-01")
         )
         r2_path = self.subject._brain_mask_path(MASK_SOURCE)
         r2 = nib.load(str(r2_path))
@@ -105,9 +104,7 @@ class Sub01OneSession(unittest.TestCase):
         full[brain] = self.mask
         coordinate = np.unravel_index(int(np.flatnonzero(full)[0]), (143, 143, 143))
         path = (
-            "/workspace/datasets/LAION-fMRI/derivatives/glmsingle-tedana/sub-01/"
-            "ses-01/func/sub-01_ses-01_task-images_space-T1w_stat-effect_"
-            "desc-SingletrialBetas_statmap.nii.gz"
+            betas_path(self.subject._data_dir, "sub-01", "ses-01")
         )
         image = nib.load(path)
         for volume in (0, boundary):
@@ -148,10 +145,11 @@ class Sub01AllSessions(unittest.TestCase):
         cls.arrays = build_replication_arrays(cls.subject)
 
     def test_full_split_counts_and_repeat_average(self):
-        cache = PROJECT / "cache" / "sub-01_replication_higher.npz"
+        from braindive_site import path as site_path
+        STUDY = site_path("study")
+        cache = STUDY / "cache" / "sub-01_replication_higher.npz"
         if not cache.exists():
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            self.arrays.save_new(cache)
+            self.fail(f"Missing archived input: {cache}")
         self.assertEqual(len(self.arrays.sessions), 30)
         self.assertEqual(len(self.arrays.train_image), 4712)
         self.assertEqual(len(self.arrays.test_image), 641)

@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 from tqdm import tqdm
@@ -25,7 +26,7 @@ from laion_pipeline.guidance_n25 import (
 )
 from laion_pipeline.guidance_rois import SCORE_ROIS, grouped_softmax, load_png
 
-EVAL_OUT = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/ffa_ofa_eval")
+EVAL_OUT = (AXON_PROJECT / "runs/sub-01/ffa_ofa_eval")
 PROBE_ID = "openai/clip-vit-large-patch14"
 FACE_ROIS = ("FFA1", "FFA2", "OFA")
 PLACE_ROIS = ("PPA", "OPA")

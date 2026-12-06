@@ -1,0 +1,38 @@
+#!/bin/bash
+# Run on Axon if the archived site packages or encoder snapshot cannot be restored.
+# Only the single encoder weight is fetched. No fMRI or diffusion artifacts.
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")" && pwd -P)
+source "$root/site-env"
+exec 9>"$bd_workspace/.prepare-encoder.lock"
+flock -x 9
+repo=timm/vit_base_patch16_clip_224.laion2b
+revision=fbadfdd1c0e903c58855b70ae04740b22da9d305
+sha=35fcf20089626ce1534aa3d4d8d97a02ca79e171a1735d0c8d58e150eded9ad5
+cache="$bd_workspace/model-cache/hub/models--timm--vit_base_patch16_clip_224.laion2b"
+dest="$cache/snapshots/$revision/model.safetensors"
+mkdir -p "$(dirname "$dest")" "$cache/refs"
+if [[ ! -f "$dest" ]]; then
+    for alt in "${BRAINDIVE_EXISTING_HUB:-$bd_model_cache}" "$HOME/.cache/huggingface/hub"; do
+        candidate="$alt/models--timm--vit_base_patch16_clip_224.laion2b/snapshots/$revision/model.safetensors"
+        if [[ -f "$candidate" ]]; then
+            echo "$sha  $candidate" | sha256sum -c -
+            ln -s "$candidate" "$dest"
+            break
+        fi
+    done
+fi
+if [[ ! -f "$dest" ]]; then
+    curl -fL --retry 4 --connect-timeout 15 -C - -o "$dest.part" "https://huggingface.co/$repo/resolve/$revision/model.safetensors"
+    echo "$sha  $dest.part" | sha256sum -c -
+    ln "$dest.part" "$dest"
+    rm "$dest.part"
+fi
+echo "$sha  $dest" | sha256sum -c -
+if [[ -e "$cache/refs/main" ]]; then
+    [[ $(cat "$cache/refs/main") == "$revision" ]]
+else
+    (set -C; printf '%s\n' "$revision" > "$cache/refs/main")
+fi
+printf 'HF_HUB_CACHE=%s\n' "$bd_workspace/model-cache/hub"

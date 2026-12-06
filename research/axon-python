@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")" && pwd -P)
+source "$root/site-env"
+profile=${BRAINDIVE_PROFILE:-research}
+case "$profile" in research|base-v1) ;; *) echo 'Unknown data profile' >&2; exit 2;; esac
+export XDG_CONFIG_HOME="$bd_workspace/config/$profile" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+export HF_HOME="${HF_HOME:-$bd_workspace/model-cache}" HF_HUB_CACHE="${HF_HUB_CACHE:-$bd_workspace/model-cache/hub}"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-2} OPENBLAS_NUM_THREADS=${SLURM_CPUS_PER_TASK:-2}
+export MKL_NUM_THREADS=$OMP_NUM_THREADS
+loader=$bd_loader
+export PYTHONPATH="$bd_workspace/vendor/nibabel-5.2.1:$bd_workspace/cpu-modules:${BRAINDIVE_PACKAGES:-$bd_workspace/gpu-packages}:$bd_workspace/encoder-packages:$root/..:$loader:$root"
+cd "$root/.."
+exec "$bd_python" -Bu "$@"

@@ -3,6 +3,8 @@ import unittest
 import numpy as np
 import pandas as pd
 
+from braindive_site import path as site_path
+STUDY = site_path("study")
 from laion_pipeline.generalize import generalization_cache
 from laion_pipeline.opa_methods import PROJECT, agreement, summarize
 
@@ -50,7 +52,7 @@ class FoldLocalOPA(unittest.TestCase):
         ix = pd.read_csv(self.out/"masks.csv.gz").query("subject == 'sub-01'")
         for split in ("tau","cluster_k5_2"):
             sample = images.query("subject == 'sub-01' and split == @split").set_index("image_name")
-            with np.load(generalization_cache("sub-01",split)) as cache:
+            with np.load(STUDY / "cache" / generalization_cache("sub-01",split).name) as cache:
                 self.assertFalse(set(sample.index)&set(cache["train_image"]))
                 beta = cache["test_beta"]
                 roi = ix[split]

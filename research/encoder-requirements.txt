@@ -1,0 +1,6 @@
+# Axon-only minimum for the timm readout/backbone forward with existing torch/torchvision.
+# Keep these outside the legacy analysis environment. No torch wheels requested.
+timm==1.0.31
+safetensors==0.4.5
+huggingface-hub==0.28.1
+fsspec==2024.12.0

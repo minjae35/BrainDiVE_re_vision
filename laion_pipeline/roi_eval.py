@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -22,8 +23,8 @@ from laion_pipeline.preprocess import ReplicationArrays, training_validation_spl
 from laion_pipeline.rois import REPORT_ROIS, roi_placement
 from laion_pipeline.train import embedding_of, make_backbone, predict
 
-RUN = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/full100")
-CACHE = Path("/workspace/BrainDiVE_re_vision/cache/sub-01_replication_higher.npz")
+RUN = (AXON_PROJECT / "runs/sub-01/full100")
+CACHE = (AXON_PROJECT / "cache/sub-01_replication_higher.npz")
 CHECKPOINT = RUN / "real" / "00100.chkpt"
 
 

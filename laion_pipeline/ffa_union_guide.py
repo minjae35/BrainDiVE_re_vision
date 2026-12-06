@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -40,9 +41,9 @@ from laion_pipeline.masks import MASK_SOURCE, higher_visual_mask
 from laion_pipeline.roi_eval import CHECKPOINT, load_epoch100
 from laion_pipeline.train import make_backbone
 
-OUT = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/ffa_union_guidance")
-OLD_EVAL = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/ffa_ofa_eval/image_scores.json")
-PROTECTED = (SEEDS_0_4, SEEDS_5_24, Path("/workspace/BrainDiVE_re_vision/runs/sub-01/full100"))
+OUT = (AXON_PROJECT / "runs/sub-01/ffa_union_guidance")
+OLD_EVAL = (AXON_PROJECT / "runs/sub-01/ffa_ofa_eval/image_scores.json")
+PROTECTED = (SEEDS_0_4, SEEDS_5_24, (AXON_PROJECT / "runs/sub-01/full100"))
 SCALE = 100.0
 TARGETS = ("FFA", "OFA")
 THRESHOLD_NOTE = (

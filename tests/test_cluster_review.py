@@ -3,6 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
+from braindive_site import path
 from laion_pipeline.cluster_review import INPUT, KEY, ROOT, repeat_summary
 
 
@@ -15,7 +16,7 @@ class ClusterReview(unittest.TestCase):
         self.assertNotIn("h3_even", repeat_summary(t, False))
 
     def test_published_grid_and_denominators(self):
-        out = ROOT / "references/final_report/results"
+        out = path("workspace") / "test-fixtures/references/final_report/results"
         a = pd.read_csv(out / "cluster.csv").set_index(KEY).sort_index()
         old = pd.read_csv(INPUT / "folds.csv").query("family == 'cluster_k5' and scope == 'all'").set_index(KEY).sort_index()
         pd.testing.assert_frame_equal(a[old.columns], old)

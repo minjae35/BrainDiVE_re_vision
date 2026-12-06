@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Axon login node. Prepares a private cache, checks the environment and submits only the benchmark.
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+source "$root/site-env"
+"$root/perf/prepare_env"
+args=(--fetch-missing)
+if [[ -n ${HF_HUB_CACHE:-} ]]; then args+=(--existing-cache "$HF_HUB_CACHE"); fi
+"$root/axon-python" "$root/perf/prepare_models.py" "${args[@]}"
+export HF_HUB_CACHE="$bd_workspace/model-cache/hub"
+cd "$root/.."
+"$root/perf/python" -m pytest -q tests/test_guidance_import.py
+exec "$root/perf/submit" "$@"

@@ -1,0 +1,5 @@
+# Source after setting root to the absolute path of this research directory.
+bd_settings=$(python3 "$root/../braindive_site.py") || return 1
+eval "$bd_settings"
+export BRAINDIVE_RESEARCH_ROOT="$root"
+export BRAINDIVE_CONFIG="${BRAINDIVE_CONFIG:-$root/../config/axon.json}"

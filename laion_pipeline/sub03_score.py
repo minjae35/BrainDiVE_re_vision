@@ -11,6 +11,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -24,7 +25,7 @@ from laion_pipeline.guidance_rois import load_png, roi_responses
 from laion_pipeline.masks import MASK_SOURCE, higher_visual_mask
 from laion_pipeline.train import cache_path, embedding_of, make_backbone
 
-RUNS = Path("/workspace/BrainDiVE_re_vision/runs")
+RUNS = (AXON_PROJECT / "runs")
 IMAGES = RUNS / "sub-01" / "ffa_union_guidance"
 SUB01_SUMMARY = IMAGES / "summary.json"
 KINDS = ("baseline", "FFA", "OFA")

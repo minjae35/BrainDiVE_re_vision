@@ -7,7 +7,6 @@ from tempfile import NamedTemporaryFile
 
 import laion_fmri
 import numpy as np
-import open_clip
 import pandas as pd
 import torch
 from laion_fmri.stimuli import load_stimuli
@@ -54,6 +53,7 @@ def save_scores(scored, filename):
 
 @torch.inference_mode()
 def coca_cosines(keys, get_image, prompts):
+    import open_clip
     model, _, transform = open_clip.create_model_and_transforms(MODEL, pretrained=WEIGHTS, device="cuda")
     model.eval()
     tokens = open_clip.get_tokenizer(MODEL)(prompts).cuda()

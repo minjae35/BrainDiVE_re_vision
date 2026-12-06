@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run the historical test suite in the private worktree with the real backup tool.
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+source "$root/site-env"
+"$root/perf/prepare_env"
+"$root/axon-python" "$root/perf/prepare_test_inputs.py"
+export PATH="$bd_workspace/test-tools:$PATH"
+if ! command -v rclone >/dev/null 2>&1; then
+    version=v1.68.2
+    prefix="rclone-$version-linux-amd64"
+    mkdir -p "$bd_workspace/test-tools"
+    work=$(mktemp -d "$bd_workspace/test-tools/.install.XXXXXX")
+    trap 'rm -rf -- "$work"' EXIT
+    (
+        cd "$work"
+        for file in SHA256SUMS "$prefix.zip"; do
+            curl --fail --location --retry 2 -O "https://downloads.rclone.org/$version/$file"
+        done
+        awk -v name="$prefix.zip" '$2==name || $2=="*"name { print; found++ } END { if (found!=1) exit 1 }' SHA256SUMS > archive.sha
+        sha256sum -c archive.sha
+        unzip -p "$prefix.zip" "$prefix/rclone" > rclone
+        chmod 700 rclone
+        ./rclone version > version.txt
+        grep -Fxq "rclone $version" version.txt
+        ln rclone "$bd_workspace/test-tools/rclone"
+    )
+    rm -rf -- "$work"
+    trap - EXIT
+fi
+cd "$root/.."
+exec "$root/perf/python" -m pytest -q tests "$@"

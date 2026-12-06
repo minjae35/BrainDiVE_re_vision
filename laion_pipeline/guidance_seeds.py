@@ -13,6 +13,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -33,7 +34,7 @@ from laion_pipeline.guidance import (
 from laion_pipeline.roi_eval import CHECKPOINT, load_epoch100
 from laion_pipeline.train import make_backbone
 
-OUT = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/ffa1_scale_seeds")
+OUT = (AXON_PROJECT / "runs/sub-01/ffa1_scale_seeds")
 CONDITIONS = (("baseline", 0.0), ("scale100", 100.0), ("scale130", 130.0))
 FACE_PROMPTS = ("a photo of a human face", "a close-up portrait of a person's face")
 OTHER_PROMPTS = ("a photo of an animal", "a photo of a landscape", "a photo of an object")

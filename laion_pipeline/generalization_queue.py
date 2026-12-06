@@ -140,7 +140,12 @@ def summarize(jobs, directory):
 
 def worker(directory, gpu):
     jobs = json.loads((directory / "plan.json").read_text())["jobs"]
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu))
+    env = os.environ.copy()
+    if "SLURM_JOB_ID" in env:
+        if len(env.get("CUDA_VISIBLE_DEVICES", "").split(",")) != 1 or not env.get("CUDA_VISIBLE_DEVICES"):
+            raise RuntimeError("Request exactly one Slurm GPU per worker")
+    else:
+        env["CUDA_VISIBLE_DEVICES"] = str(gpu)
     with (directory / f"gpu{gpu}.jsonl").open("x", buffering=1) as journal:
         def record(job, status, **extra):
             print(json.dumps(dict(time=datetime.now(timezone.utc).isoformat(), subject=job["subject"],

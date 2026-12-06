@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -28,7 +29,7 @@ from laion_pipeline.sub03_score import (
 )
 from laion_pipeline.train import cache_path, make_backbone
 
-RUNS = Path("/workspace/BrainDiVE_re_vision/runs")
+RUNS = (AXON_PROJECT / "runs")
 OUT = RUNS / "cross_subject"
 SUBJECTS = ("sub-01", "sub-03", "sub-05", "sub-06", "sub-07")
 HELD_OUT = ("sub-03", "sub-05", "sub-06", "sub-07")

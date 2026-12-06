@@ -1,0 +1,9 @@
+# Axon CPython 3.11 with the local Torch 2.4.1+cu121 / torchvision 0.19.1 pair.
+timm==1.0.31
+huggingface-hub==0.28.1
+safetensors==0.4.5
+fsspec==2024.12.0
+diffusers==0.32.2
+accelerate==1.2.1
+transformers==4.46.3
+tokenizers==0.20.3

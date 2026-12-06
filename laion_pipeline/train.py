@@ -15,6 +15,7 @@ import logging
 import random
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -31,8 +32,8 @@ from laion_pipeline.dataset import (
 from laion_pipeline.metrics import summarize_r2, voxel_r2
 from laion_pipeline.preprocess import ReplicationArrays
 
-RUNS = Path("/workspace/BrainDiVE_re_vision/runs")
-CACHE_DIR = Path("/workspace/BrainDiVE_re_vision/cache")
+RUNS = (AXON_PROJECT / "runs")
+CACHE_DIR = (AXON_PROJECT / "cache")
 
 LR_INIT = 3e-4
 LR_DECAY = 0.5

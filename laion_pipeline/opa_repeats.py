@@ -40,7 +40,11 @@ def session_betas(sub, columns):
 def repeat_betas(sub, columns, train, names, expected, repeats):
     image_row = {name: i for i, name in enumerate(names)}
     counts = np.zeros(len(names), dtype=int)
-    shape = (len(names), 4, len(columns))
+    repeats = np.asarray(repeats)
+    if (len(image_row) != len(names) or repeats.shape != (len(names),)
+            or repeats.dtype.kind not in "iu" or not len(names) or np.any(repeats < 1)):
+        raise ValueError("Expected unique image names and positive integer repeat counts")
+    shape = (len(names), int(repeats.max()), len(columns))
     blocks = {key: np.full(shape, np.nan, np.float32) for key in ("z", "centered", "raw")}
     for ids, raw in session_betas(sub, columns):
         training = np.flatnonzero(np.isin(ids, list(train)))
@@ -50,6 +54,8 @@ def repeat_betas(sub, columns, train, names, expected, repeats):
         for k, t in enumerate(take):
             i = image_row[ids[t]]
             rep = counts[i]
+            if rep >= repeats[i]:
+                raise ValueError(f"{ids[t]} has more trials than its registered repeat count")
             blocks["z"][i, rep] = norm[t]
             blocks["raw"][i, rep] = raw[t]
             blocks["centered"][i, rep] = centered[k]

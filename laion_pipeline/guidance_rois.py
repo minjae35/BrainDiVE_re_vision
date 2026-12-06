@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -34,8 +35,8 @@ from laion_pipeline.roi_eval import CHECKPOINT, load_epoch100
 from laion_pipeline.rois import encoder_indices
 from laion_pipeline.train import embedding_of, make_backbone
 
-OUT = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/roi_selectivity")
-PREVIOUS = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/ffa1_scale_seeds")
+OUT = (AXON_PROJECT / "runs/sub-01/roi_selectivity")
+PREVIOUS = (AXON_PROJECT / "runs/sub-01/ffa1_scale_seeds")
 GENERATE = ("OFA", "PPA", "EBA")
 COMPARE = ("baseline", "FFA1", "OFA", "PPA", "EBA")
 SCORE_ROIS = ("FFA1", "FFA2", "OFA", "PPA", "OPA", "EBA", "FBA", "VWFA1", "VWFA2")

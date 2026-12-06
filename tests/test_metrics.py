@@ -4,13 +4,16 @@ from pathlib import Path
 
 import numpy as np
 
-PROJECT = Path("/workspace/BrainDiVE_re_vision")
+PROJECT = Path(__file__).resolve().parents[1]
 if str(PROJECT) not in sys.path:
     sys.path.insert(0, str(PROJECT))
 
 from laion_pipeline.metrics import summarize_r2, voxel_r2
 from laion_pipeline.preprocess import ReplicationArrays
 from laion_pipeline.train import SHUFFLE_SEED, learning_rate
+
+
+from braindive_site import path
 
 
 class Metrics(unittest.TestCase):
@@ -34,7 +37,7 @@ class Metrics(unittest.TestCase):
         self.assertAlmostEqual(learning_rate(100, 100), 3e-4 * 0.5)
 
     def test_cached_split_and_shuffle_permutation(self):
-        arrays = ReplicationArrays.load(PROJECT / "cache" / "sub-01_replication_higher.npz")
+        arrays = ReplicationArrays.load(path("study") / "cache/sub-01_replication_higher.npz")
         self.assertEqual(arrays.train_beta.shape, (4712, 9248))
         self.assertEqual(arrays.test_beta.shape, (641, 9248))
         self.assertTrue(set(arrays.train_image).isdisjoint(set(arrays.test_image)))

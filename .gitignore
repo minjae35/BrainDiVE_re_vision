@@ -229,3 +229,14 @@ __marimo__/
 /references/BrainDiVE-2306.03089.pdf
 
 /references/final_report/
+
+# Server configuration and runtime evidence are local to each machine.
+/config/*.local.json
+/data-receipt.json
+/.axon-namespace-v1
+/research/views/
+/research/outputs/
+/research/model-cache/
+/research/logs/
+/research/axes/
+/research/*-packages/

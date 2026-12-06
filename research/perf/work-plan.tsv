@@ -1,0 +1,206 @@
+kind	worker	subject	split	target	first_seed	stop_seed
+fit	0	sub-01	replication			
+fit	1	sub-01	tau			
+fit	2	sub-01	cluster_k5_0			
+fit	0	sub-01	cluster_k5_1			
+fit	1	sub-01	cluster_k5_2			
+fit	2	sub-01	cluster_k5_3			
+fit	0	sub-01	cluster_k5_4			
+fit	1	sub-01	ood			
+fit	2	sub-01	random_0			
+fit	0	sub-01	random_1			
+fit	1	sub-01	random_2			
+fit	2	sub-01	random_3			
+fit	0	sub-01	random_4			
+fit	1	sub-03	replication			
+fit	2	sub-03	tau			
+fit	0	sub-03	cluster_k5_0			
+fit	1	sub-03	cluster_k5_1			
+fit	2	sub-03	cluster_k5_2			
+fit	0	sub-03	cluster_k5_3			
+fit	1	sub-03	cluster_k5_4			
+fit	2	sub-03	ood			
+fit	0	sub-03	random_0			
+fit	1	sub-03	random_1			
+fit	2	sub-03	random_2			
+fit	0	sub-03	random_3			
+fit	1	sub-03	random_4			
+fit	2	sub-05	replication			
+fit	0	sub-05	tau			
+fit	1	sub-05	cluster_k5_0			
+fit	2	sub-05	cluster_k5_1			
+fit	0	sub-05	cluster_k5_2			
+fit	1	sub-05	cluster_k5_3			
+fit	2	sub-05	cluster_k5_4			
+fit	0	sub-05	ood			
+fit	1	sub-05	random_0			
+fit	2	sub-05	random_1			
+fit	0	sub-05	random_2			
+fit	1	sub-05	random_3			
+fit	2	sub-05	random_4			
+fit	0	sub-06	replication			
+fit	1	sub-06	tau			
+fit	2	sub-06	cluster_k5_0			
+fit	0	sub-06	cluster_k5_1			
+fit	1	sub-06	cluster_k5_2			
+fit	2	sub-06	cluster_k5_3			
+fit	0	sub-06	cluster_k5_4			
+fit	1	sub-06	ood			
+fit	2	sub-06	random_0			
+fit	0	sub-06	random_1			
+fit	1	sub-06	random_2			
+fit	2	sub-06	random_3			
+fit	0	sub-06	random_4			
+fit	1	sub-07	replication			
+fit	2	sub-07	tau			
+fit	0	sub-07	cluster_k5_0			
+fit	1	sub-07	cluster_k5_1			
+fit	2	sub-07	cluster_k5_2			
+fit	0	sub-07	cluster_k5_3			
+fit	1	sub-07	cluster_k5_4			
+fit	2	sub-07	ood			
+fit	0	sub-07	random_0			
+fit	1	sub-07	random_1			
+fit	2	sub-07	random_2			
+fit	0	sub-07	random_3			
+fit	1	sub-07	random_4			
+generate	0	sub-01	replication	face	0	1000
+generate	1	sub-01	replication	scene	0	1000
+generate	2	sub-01	replication	body	0	1000
+generate	0	sub-01	replication	text	0	1000
+generate	1	sub-01	tau	face	0	1000
+generate	2	sub-01	tau	scene	0	1000
+generate	0	sub-01	tau	body	0	1000
+generate	1	sub-01	tau	text	0	1000
+generate	2	sub-01	cluster_k5_0	face	0	1000
+generate	0	sub-01	cluster_k5_0	scene	0	1000
+generate	1	sub-01	cluster_k5_0	body	0	1000
+generate	2	sub-01	cluster_k5_0	text	0	1000
+generate	0	sub-01	cluster_k5_1	face	0	1000
+generate	1	sub-01	cluster_k5_1	scene	0	1000
+generate	2	sub-01	cluster_k5_1	body	0	1000
+generate	0	sub-01	cluster_k5_1	text	0	1000
+generate	1	sub-01	cluster_k5_2	face	0	1000
+generate	2	sub-01	cluster_k5_2	scene	0	1000
+generate	0	sub-01	cluster_k5_2	body	0	1000
+generate	1	sub-01	cluster_k5_2	text	0	1000
+generate	2	sub-01	cluster_k5_3	face	0	1000
+generate	0	sub-01	cluster_k5_3	scene	0	1000
+generate	1	sub-01	cluster_k5_3	body	0	1000
+generate	2	sub-01	cluster_k5_3	text	0	1000
+generate	0	sub-01	cluster_k5_4	face	0	1000
+generate	1	sub-01	cluster_k5_4	scene	0	1000
+generate	2	sub-01	cluster_k5_4	body	0	1000
+generate	0	sub-01	cluster_k5_4	text	0	1000
+generate	1	sub-03	replication	face	0	1000
+generate	2	sub-03	replication	scene	0	1000
+generate	0	sub-03	replication	body	0	1000
+generate	1	sub-03	replication	text	0	1000
+generate	2	sub-03	tau	face	0	1000
+generate	0	sub-03	tau	scene	0	1000
+generate	1	sub-03	tau	body	0	1000
+generate	2	sub-03	tau	text	0	1000
+generate	0	sub-03	cluster_k5_0	face	0	1000
+generate	1	sub-03	cluster_k5_0	scene	0	1000
+generate	2	sub-03	cluster_k5_0	body	0	1000
+generate	0	sub-03	cluster_k5_0	text	0	1000
+generate	1	sub-03	cluster_k5_1	face	0	1000
+generate	2	sub-03	cluster_k5_1	scene	0	1000
+generate	0	sub-03	cluster_k5_1	body	0	1000
+generate	1	sub-03	cluster_k5_1	text	0	1000
+generate	2	sub-03	cluster_k5_2	face	0	1000
+generate	0	sub-03	cluster_k5_2	scene	0	1000
+generate	1	sub-03	cluster_k5_2	body	0	1000
+generate	2	sub-03	cluster_k5_2	text	0	1000
+generate	0	sub-03	cluster_k5_3	face	0	1000
+generate	1	sub-03	cluster_k5_3	scene	0	1000
+generate	2	sub-03	cluster_k5_3	body	0	1000
+generate	0	sub-03	cluster_k5_3	text	0	1000
+generate	1	sub-03	cluster_k5_4	face	0	1000
+generate	2	sub-03	cluster_k5_4	scene	0	1000
+generate	0	sub-03	cluster_k5_4	body	0	1000
+generate	1	sub-03	cluster_k5_4	text	0	1000
+generate	2	sub-05	replication	face	0	1000
+generate	0	sub-05	replication	scene	0	1000
+generate	1	sub-05	replication	body	0	1000
+generate	2	sub-05	replication	text	0	1000
+generate	0	sub-05	tau	face	0	1000
+generate	1	sub-05	tau	scene	0	1000
+generate	2	sub-05	tau	body	0	1000
+generate	0	sub-05	tau	text	0	1000
+generate	1	sub-05	cluster_k5_0	face	0	1000
+generate	2	sub-05	cluster_k5_0	scene	0	1000
+generate	0	sub-05	cluster_k5_0	body	0	1000
+generate	1	sub-05	cluster_k5_0	text	0	1000
+generate	2	sub-05	cluster_k5_1	face	0	1000
+generate	0	sub-05	cluster_k5_1	scene	0	1000
+generate	1	sub-05	cluster_k5_1	body	0	1000
+generate	2	sub-05	cluster_k5_1	text	0	1000
+generate	0	sub-05	cluster_k5_2	face	0	1000
+generate	1	sub-05	cluster_k5_2	scene	0	1000
+generate	2	sub-05	cluster_k5_2	body	0	1000
+generate	0	sub-05	cluster_k5_2	text	0	1000
+generate	1	sub-05	cluster_k5_3	face	0	1000
+generate	2	sub-05	cluster_k5_3	scene	0	1000
+generate	0	sub-05	cluster_k5_3	body	0	1000
+generate	1	sub-05	cluster_k5_3	text	0	1000
+generate	2	sub-05	cluster_k5_4	face	0	1000
+generate	0	sub-05	cluster_k5_4	scene	0	1000
+generate	1	sub-05	cluster_k5_4	body	0	1000
+generate	2	sub-05	cluster_k5_4	text	0	1000
+generate	0	sub-06	replication	face	0	1000
+generate	1	sub-06	replication	scene	0	1000
+generate	2	sub-06	replication	body	0	1000
+generate	0	sub-06	replication	text	0	1000
+generate	1	sub-06	tau	face	0	1000
+generate	2	sub-06	tau	scene	0	1000
+generate	0	sub-06	tau	body	0	1000
+generate	1	sub-06	tau	text	0	1000
+generate	2	sub-06	cluster_k5_0	face	0	1000
+generate	0	sub-06	cluster_k5_0	scene	0	1000
+generate	1	sub-06	cluster_k5_0	body	0	1000
+generate	2	sub-06	cluster_k5_0	text	0	1000
+generate	0	sub-06	cluster_k5_1	face	0	1000
+generate	1	sub-06	cluster_k5_1	scene	0	1000
+generate	2	sub-06	cluster_k5_1	body	0	1000
+generate	0	sub-06	cluster_k5_1	text	0	1000
+generate	1	sub-06	cluster_k5_2	face	0	1000
+generate	2	sub-06	cluster_k5_2	scene	0	1000
+generate	0	sub-06	cluster_k5_2	body	0	1000
+generate	1	sub-06	cluster_k5_2	text	0	1000
+generate	2	sub-06	cluster_k5_3	face	0	1000
+generate	0	sub-06	cluster_k5_3	scene	0	1000
+generate	1	sub-06	cluster_k5_3	body	0	1000
+generate	2	sub-06	cluster_k5_3	text	0	1000
+generate	0	sub-06	cluster_k5_4	face	0	1000
+generate	1	sub-06	cluster_k5_4	scene	0	1000
+generate	2	sub-06	cluster_k5_4	body	0	1000
+generate	0	sub-06	cluster_k5_4	text	0	1000
+generate	1	sub-07	replication	face	0	1000
+generate	2	sub-07	replication	scene	0	1000
+generate	0	sub-07	replication	body	0	1000
+generate	1	sub-07	replication	text	0	1000
+generate	2	sub-07	tau	face	0	1000
+generate	0	sub-07	tau	scene	0	1000
+generate	1	sub-07	tau	body	0	1000
+generate	2	sub-07	tau	text	0	1000
+generate	0	sub-07	cluster_k5_0	face	0	1000
+generate	1	sub-07	cluster_k5_0	scene	0	1000
+generate	2	sub-07	cluster_k5_0	body	0	1000
+generate	0	sub-07	cluster_k5_0	text	0	1000
+generate	1	sub-07	cluster_k5_1	face	0	1000
+generate	2	sub-07	cluster_k5_1	scene	0	1000
+generate	0	sub-07	cluster_k5_1	body	0	1000
+generate	1	sub-07	cluster_k5_1	text	0	1000
+generate	2	sub-07	cluster_k5_2	face	0	1000
+generate	0	sub-07	cluster_k5_2	scene	0	1000
+generate	1	sub-07	cluster_k5_2	body	0	1000
+generate	2	sub-07	cluster_k5_2	text	0	1000
+generate	0	sub-07	cluster_k5_3	face	0	1000
+generate	1	sub-07	cluster_k5_3	scene	0	1000
+generate	2	sub-07	cluster_k5_3	body	0	1000
+generate	0	sub-07	cluster_k5_3	text	0	1000
+generate	1	sub-07	cluster_k5_4	face	0	1000
+generate	2	sub-07	cluster_k5_4	scene	0	1000
+generate	0	sub-07	cluster_k5_4	body	0	1000
+generate	1	sub-07	cluster_k5_4	text	0	1000

@@ -11,6 +11,7 @@ from __future__ import annotations
 import random
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import ORIGINAL as AXON_ORIGINAL
 
 import numpy as np
 import torch
@@ -19,7 +20,7 @@ from tqdm import tqdm
 
 from laion_pipeline.preprocess import ReplicationArrays, build_replication_arrays
 
-ORIGINAL_CODE = Path("/workspace/BrainDiVE_original")
+ORIGINAL_CODE = AXON_ORIGINAL
 CLIP_MEAN = np.array((0.48145466, 0.4578275, 0.40821073), dtype=np.float32)[:, None, None]
 CLIP_STD = np.array((0.26862954, 0.26130258, 0.27577711), dtype=np.float32)[:, None, None]
 READOUT_KEY = "1"
@@ -58,9 +59,15 @@ def build_higher_readout(n_higher_voxels: int, trainable: bool = False) -> torch
     """
     if str(ORIGINAL_CODE) not in sys.path:
         sys.path.append(str(ORIGINAL_CODE))
-    import encoder_model_vit as model_vit
+    # The released module eagerly imports timm even for the parameter-only readout.
+    # On CPU-only installs use its verbatim class, regression-tested against the pinned source.
+    from importlib.util import find_spec
+    if find_spec("timm") is None:
+        from laion_pipeline.historical_readout import downproject_CLIP_split_linear
+    else:
+        from encoder_model_vit import downproject_CLIP_split_linear
 
-    readout = model_vit.downproject_CLIP_split_linear(
+    readout = downproject_CLIP_split_linear(
         num_early_output={READOUT_KEY: 1},
         num_higher_output={READOUT_KEY: int(n_higher_voxels)},
     )
@@ -96,7 +103,8 @@ class HigherVisualDataset(torch.utils.data.Dataset):
             self.beta = arrays.test_beta
         if beta_order is not None:
             order = np.asarray(beta_order)
-            if len(order) != len(self.beta) or len(np.unique(order)) != len(order):
+            if (order.ndim != 1 or order.dtype.kind not in "iu"
+                    or not np.array_equal(np.sort(order), np.arange(len(self.beta)))):
                 raise ValueError("beta_order must be a permutation of the training rows")
             self.beta = self.beta[order]
         if len(self.image_name) != len(self.beta):

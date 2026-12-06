@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -45,8 +46,8 @@ from laion_pipeline.guidance_seeds import initial_latents, latent_sha256
 from laion_pipeline.roi_eval import CHECKPOINT, load_epoch100
 from laion_pipeline.train import embedding_of, make_backbone
 
-OUT = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/roi_selectivity25")
-CACHE = Path("/workspace/BrainDiVE_re_vision/cache/sub-01_replication_higher.npz")
+OUT = (AXON_PROJECT / "runs/sub-01/roi_selectivity25")
+CACHE = (AXON_PROJECT / "cache/sub-01_replication_higher.npz")
 GUIDE = ("FFA1", "OFA", "PPA", "EBA")
 OLD_SEEDS = range(5)
 NEW_SEEDS = range(5, 25)

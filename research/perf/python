@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+source "$root/site-env"
+if [[ -z ${BRAINDIVE_GPU_PYTHON:-} ]]; then
+    exec "$root/axon-python" "$@"
+fi
+# An already provisioned Axon environment may have its own compiled packages.
+export PYTHONPATH="$root/..:$root:$bd_loader"
+export XDG_CONFIG_HOME="$bd_workspace/config/research" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export HF_HUB_CACHE="${HF_HUB_CACHE:-$bd_workspace/model-cache/hub}"
+exec "$BRAINDIVE_GPU_PYTHON" -Bu "$@"

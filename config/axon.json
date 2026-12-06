@@ -1,0 +1,23 @@
+{
+  "study": "/engram/nklab/mb4882/BrainDiVE_re_vision",
+  "shared": "/engram/nklab/datasets/LAION-fMRI/laion_fmri_data",
+  "supplement": "/engram/nklab/mb4882/datasets/LAION-fMRI_supplement",
+  "workspace": "/share/nklab/users/mb4882/braindive_axon",
+  "staging": "/share/nklab/users/mb4882/.braindive-laion-stage",
+  "loader": "/engram/nklab/mb4882/BrainDiVE_re_vision/cache/mapping-audit.C4AkIt/upstream",
+  "original": "/share/nklab/users/mb4882/braindive_axon/original",
+  "python": "/share/nklab/users/mb4882/.conda/envs/braindive/bin/python",
+  "model_cache": "/engram/nklab/models/hf_cache/hub",
+  "nfs": {
+    "mount": "/engram/nklab",
+    "source": "locker-smb.engram.rc.zi.columbia.edu:/kriegeskorte-locker",
+    "user": "mb4882",
+    "export_group": "cu.app.adcu.zmbbi.kriegeskorte",
+    "export_gid": 413783138,
+    "personal_group": "domainusers",
+    "container": "datasets",
+    "root_name": "LAION-fMRI_supplement",
+    "shared_relative": "datasets/LAION-fMRI/laion_fmri_data",
+    "namespace_pins": "/share/nklab/users/mb4882/braindive_supplement"
+  }
+}

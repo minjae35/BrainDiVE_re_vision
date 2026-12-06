@@ -1,5 +1,6 @@
 import json
 import shutil
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,7 +8,8 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from laion_pipeline.replication import CATEGORIES, SUBJECTS
-from laion_pipeline.table1_generation import ORIGINAL_CODE, PROJECT, grid, run_candidate
+from laion_pipeline.table1_generation import ORIGINAL_CODE, grid, run_candidate
+from braindive_site import REPO as PROJECT
 from laion_pipeline.table1_provenance import ARCHIVED_PROTOCOL, ARCHIVED_WORKER, PROTOCOL_SHA256, verify_sources
 
 
@@ -102,7 +104,12 @@ class Table1Generation(unittest.TestCase):
             root, name = path.split("/", 1)
             dest = self.folder / path
             dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(roots[root] / name, dest)
+            if root == "project":
+                # Exercise the archived protocol bytes even after main advances.
+                dest.write_bytes(subprocess.check_output(
+                    ["git", "show", "a9f208d1a664406759ee636de6da09400d27b45b:" + name], cwd=PROJECT))
+            else:
+                shutil.copyfile(roots[root] / name, dest)
         project, original = self.folder / "project", self.folder / "original"
         verify_sources(project, original)
         for path in [original / "encoder_model_vit.py", project / "laion_pipeline/table1_generation.py",

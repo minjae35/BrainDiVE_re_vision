@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from laion_pipeline.axon_paths import PROJECT as AXON_PROJECT
 
 import numpy as np
 from scipy import stats
 
-PLAN_OUT = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/ffa_union_plan")
-PROBE_SCORES = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/ffa_ofa_eval/image_scores.json")
+PLAN_OUT = (AXON_PROJECT / "runs/sub-01/ffa_union_plan")
+PROBE_SCORES = (AXON_PROJECT / "runs/sub-01/ffa_ofa_eval/image_scores.json")
 
 PAPER_FFA_RULE = (
     "run_brain_guidance_category.py sets FFA to floc-faces labels 2 and 3, "

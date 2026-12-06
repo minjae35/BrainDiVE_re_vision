@@ -6,10 +6,13 @@ from pathlib import Path
 import numpy as np
 import torch
 
-PROJECT = Path("/workspace/BrainDiVE_re_vision")
+PROJECT = Path(__file__).resolve().parents[1]
 if str(PROJECT) not in sys.path:
     sys.path.insert(0, str(PROJECT))
 
+from braindive_site import path as site_path
+STUDY = site_path("study")
+from unittest.mock import patch
 from laion_pipeline.metrics import voxel_correlation, voxel_ols_r2, voxel_r2
 from laion_pipeline.preprocess import ReplicationArrays, training_validation_split
 from laion_pipeline.roi_eval import load_epoch100
@@ -42,7 +45,7 @@ class RoiMetrics(unittest.TestCase):
         self.assertEqual(placed["n_outside_laiongeneral"], 1)
 
     def test_validation_split_stays_inside_training_images(self):
-        arrays = ReplicationArrays.load(PROJECT / "cache" / "sub-01_replication_higher.npz")
+        arrays = ReplicationArrays.load(STUDY / "cache" / "sub-01_replication_higher.npz")
         fit_idx, val_idx = training_validation_split(arrays.train_image, fraction=0.1, seed=0)
         again_fit, again_val = training_validation_split(arrays.train_image, fraction=0.1, seed=0)
         self.assertTrue(np.array_equal(fit_idx, again_fit))
@@ -54,11 +57,12 @@ class RoiMetrics(unittest.TestCase):
         self.assertEqual(len(val_idx), 471)
 
     def test_epoch100_checkpoint_loads_at_the_trained_width(self):
-        readout = load_epoch100(9248, torch.device("cpu"))
+        with patch("laion_pipeline.roi_eval.CHECKPOINT", STUDY / "runs/sub-01/full100/real/00100.chkpt"):
+            readout = load_epoch100(9248, torch.device("cpu"))
         weight = readout.final_1_higher.weight
         self.assertEqual(tuple(weight.shape), (9248, 512))
         self.assertFalse(weight.requires_grad)
-        recorded = json.loads((PROJECT / "runs" / "sub-01" / "full100" / "metrics.json").read_text())
+        recorded = json.loads((STUDY / "runs" / "sub-01" / "full100" / "metrics.json").read_text())
         last = recorded["models"]["real"]["history"][-1]
         self.assertEqual(last["epoch"], 100)
         self.assertAlmostEqual(last["mean_r2"], 0.2159330360656254)

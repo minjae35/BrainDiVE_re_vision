@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+source "$root/site-env"
+if [[ -n ${BRAINDIVE_GPU_PYTHON:-} || -d "$bd_workspace/gpu-packages" ]]; then
+    exec "$root/perf/python" "$root/perf/check_env.py"
+fi
+exec 9>"$bd_workspace/.gpu-deps.lock"
+flock -x 9
+if [[ ! -d "$bd_workspace/gpu-packages" ]]; then
+    stage=$(mktemp -d "$bd_workspace/.gpu-packages.XXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    "$root/axon-python" -m pip install --report "$stage/pip-install-report.json" --no-input --disable-pip-version-check --retries 1 --timeout 12 --only-binary=:all: --no-deps --target "$stage" -r "$root/perf/gpu-requirements.txt"
+    BRAINDIVE_PACKAGES="$stage" "$root/axon-python" "$root/perf/check_env.py"
+    mv -T "$stage" "$bd_workspace/gpu-packages"
+    trap - EXIT
+fi
+exec "$root/perf/python" "$root/perf/check_env.py"

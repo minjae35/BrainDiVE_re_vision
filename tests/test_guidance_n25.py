@@ -2,7 +2,7 @@ import sys
 import unittest
 from pathlib import Path
 
-PROJECT = Path("/workspace/BrainDiVE_re_vision")
+PROJECT = Path(__file__).resolve().parents[1]
 if str(PROJECT) not in sys.path:
     sys.path.insert(0, str(PROJECT))
 

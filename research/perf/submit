@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+source "$root/site-env"
+export BRAINDIVE_PROFILE=research
+# Fail before consuming resources if the offline model/loader environment is incomplete.
+"$root/perf/python" "$root/perf/benchmark.py" --preflight
+mkdir -p "$bd_workspace/logs"
+sbatch --output="$bd_workspace/logs/a40-%j.log" "$@" "$root/perf/a40.sbatch"

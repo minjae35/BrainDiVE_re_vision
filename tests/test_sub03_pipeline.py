@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-PROJECT = Path("/workspace/BrainDiVE_re_vision")
+PROJECT = Path(__file__).resolve().parents[1]
 if str(PROJECT) not in sys.path:
     sys.path.insert(0, str(PROJECT))
 
@@ -140,7 +140,9 @@ class Sub03Contrasts(unittest.TestCase):
 
 class Sub03Cache(unittest.TestCase):
     def test_saved_arrays_match_the_split(self):
-        path = cache_path("sub-03")
+        from braindive_site import path as site_path
+        STUDY = site_path("study")
+        path = STUDY / "cache" / cache_path("sub-03").name
         self.assertTrue(path.exists(), "replication cache has not been built")
         arrays = ReplicationArrays.load(path)
         self.assertEqual(arrays.subject_id, "sub-03")

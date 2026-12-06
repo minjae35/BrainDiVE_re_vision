@@ -14,6 +14,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from laion_pipeline.axon_paths import ORIGINAL as AXON_ORIGINAL, PROJECT as AXON_PROJECT
 
 import numpy as np
 import torch
@@ -30,8 +31,8 @@ from laion_pipeline.train import embedding_of, make_backbone
 # The official stabilityai repo is gated and returns 401 without a license
 # token. This community repo publishes the same SD 2.1-base checkpoint.
 REPO = "sd2-community/stable-diffusion-2-1-base"
-ORIGINAL = Path("/workspace/BrainDiVE_original/brain_guide_pipeline.py")
-OUT = Path("/workspace/BrainDiVE_re_vision/runs/sub-01/guidance_smoke")
+ORIGINAL = (AXON_ORIGINAL / "brain_guide_pipeline.py")
+OUT = (AXON_PROJECT / "runs/sub-01/guidance_smoke")
 
 
 def load_original_pipeline_class():
