@@ -8,6 +8,7 @@ import os
 import subprocess
 from pathlib import Path
 from integrate import HERE,STUDY
+from hub_ref import ensure_main_ref
 
 MANIFEST=STUDY/'references/generation_audit/model_inputs.sha256'
 PIN='83c6dec8c3a94959c75c3f1ff6b7b7c75f00523ec349bc908a66d81556b80c0f'
@@ -25,7 +26,11 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--fetch-missing',action='store_true')
     parser.add_argument('--existing-cache',type=Path,action='append',default=[])
+    parser.add_argument('--refs-only',action='store_true',
+                        help='Repair local main refs for existing snapshots without rehashing or fetching weights')
     args=parser.parse_args()
+    if args.refs_only and args.fetch_missing:
+        parser.error('--refs-only cannot fetch missing files')
     os.umask(0o077)
     check(MANIFEST,PIN)
     files=[r.split() for r in MANIFEST.read_text().splitlines() if 'models--laion--CoCa' not in r]
@@ -34,6 +39,15 @@ def main():
     caches=[*args.existing_cache,site_path('model_cache'),Path.home()/'.cache/huggingface/hub']
     with (ROOT/'.bench-restore.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        revisions = sorted({(Path(rel).parts[0], Path(rel).parts[2]) for _, rel in files})
+        if args.refs_only:
+            for _, rel in files:
+                if not (ROOT/rel).is_file():
+                    raise FileNotFoundError(ROOT/rel)
+            for repo, rev in revisions:
+                ensure_main_ref(ROOT/repo, rev)
+            print(f'{len(revisions)} offline main refs ready at {ROOT}')
+            return
         records={}
         missing=[]
         for h,rel in files:
@@ -82,12 +96,6 @@ def main():
         count=sum(r['observed'] is not None for r in records.values())
         print(f'{count}/13 verified in {ROOT}',flush=True)
         if count!=13: raise SystemExit(2)
-        for _,rel in files:
-            repo,_,rev,*_=Path(rel).parts
-            ref=ROOT/repo/'refs/main'
-            ref.parent.mkdir(exist_ok=True)
-            if ref.exists():
-                if ref.read_text().strip()!=rev: raise ValueError(f'Conflicting HF ref {ref}')
-            else:
-                with ref.open('x') as f: f.write(rev+'\n')
+        for repo, rev in revisions:
+            ensure_main_ref(ROOT/repo, rev)
 if __name__=='__main__': main()

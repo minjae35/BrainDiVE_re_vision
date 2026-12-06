@@ -38,7 +38,7 @@ def check_encoder():
     expected,rel=record
     repo,_,rev,name=Path(rel).parts
     cache=Path(constants.HF_HUB_CACHE)
-    if (not constants.HF_HUB_OFFLINE or (cache/repo/'refs/main').read_text().strip()!=rev
+    if (not constants.HF_HUB_OFFLINE or (cache/repo/'refs/main').read_bytes()!=rev.encode('ascii')
             or file_sha(cache/rel)!=expected or timm.__version__!='1.0.31'
             or file_sha(ORIGINAL_CODE/'encoder_model_vit.py')!='362c2eceab9ce9507af12bea80494df4b2e8b56e9c4a56bacdf86f49538ace55'):
         raise ValueError('Frozen B/16 runtime identity mismatch')

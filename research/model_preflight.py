@@ -37,7 +37,7 @@ def main():
         return  # artifact availability only
     _,rel=records[0]
     model_dir,_,expected_rev,_=rel.split('/')
-    if (args.cache/model_dir/'refs/main').read_text().strip()!=expected_rev:
+    if (args.cache/model_dir/'refs/main').read_bytes()!=expected_rev.encode('ascii'):
         raise ValueError('Offline timm resolution would select another revision')
     os.environ['HF_HUB_CACHE']=str(args.cache)
     if os.environ.get('HF_HUB_OFFLINE')!='1':

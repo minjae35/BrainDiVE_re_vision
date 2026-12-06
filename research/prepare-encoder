@@ -30,9 +30,5 @@ if [[ ! -f "$dest" ]]; then
     rm "$dest.part"
 fi
 echo "$sha  $dest" | sha256sum -c -
-if [[ -e "$cache/refs/main" ]]; then
-    [[ $(cat "$cache/refs/main") == "$revision" ]]
-else
-    (set -C; printf '%s\n' "$revision" > "$cache/refs/main")
-fi
+"$bd_python" "$root/hub_ref.py" "$cache" "$revision"
 printf 'HF_HUB_CACHE=%s\n' "$bd_workspace/model-cache/hub"

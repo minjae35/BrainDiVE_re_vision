@@ -55,24 +55,27 @@ def preflight():
         raise ValueError('Invalid fixture')
     cache=Path(os.environ['HF_HUB_CACHE'])
     missing=[]
-    revisions=set()
+    from huggingface_hub import hf_hub_download
     for line in (MANIFEST/'model_inputs.sha256').read_text().splitlines():
         h,rel=line.split()
-        repo,_,revision,*_=Path(rel).parts
+        repo=Path(rel).parts[0]
         if repo.startswith('models--laion--CoCa'):
             continue  # The timing benchmark does not use the evaluation classifier.
-        revisions.add((repo,revision))
         p=cache/rel
         if not p.is_file():
             missing.append(rel)
-        elif digest(p)!=h:
+            continue
+        # Resolve the same branch the workers use. An explicit revision alone
+        # would miss malformed refs/main in a manually provisioned cache.
+        repo_id = repo.removeprefix('models--').replace('--', '/')
+        filename = '/'.join(Path(rel).parts[3:])
+        resolved = hf_hub_download(repo_id, filename, revision='main', cache_dir=str(cache), local_files_only=True)
+        if Path(resolved) != p:
+            raise ValueError(f'Offline main resolved to {resolved}, expected {p}')
+        if digest(p)!=h:
             raise ValueError(f'Wrong model bytes or reference: {p}')
     if missing:
         raise FileNotFoundError(f'{cache}: missing {len(missing)} benchmark model files: '+', '.join(missing))
-    for repo,revision in revisions:
-        ref=cache/repo/'refs/main'
-        if not ref.is_file() or ref.read_text().strip()!=revision:
-            raise ValueError(f'Wrong local reference: {ref}')
     from huggingface_hub import constants
     from diffusers import DPMSolverMultistepScheduler
     import timm
