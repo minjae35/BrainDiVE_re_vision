@@ -46,3 +46,4 @@ Distribute only approved allowlist entries. Keep original fMRI and anatomy, stim
 
 Preserve the project license and Apache-2.0 upstream notices. Verify hashes, document properties, and institutional clearance before handoff. [Upstream source](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37)
 
+[Full audit and supporting detail](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/readiness/PACKAGE.md)

@@ -20,3 +20,4 @@ The audit recorded a final report deadline of 15 February 2027. [Official templa
 
 [Split guide](https://www.re-vision-initiative.org/generalization)
 
+[Full audit and supporting detail](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/readiness/CHECKLIST.md)

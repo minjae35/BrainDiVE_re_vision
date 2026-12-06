@@ -13,7 +13,7 @@ Each record passed all 50 step checks. Both used latent SHA-256 `3a775780d45ef9d
 
 ## Full run
 
-Workers resumed at 11:37 UTC in `table1-full-0` and `table1-full-1`, skipping the first completed key on each shard and writing to `runs/table1_20750/`.
+Workers resumed at 11:37 UTC in `table1-full-0` and `table1-full-1`, skipping the first completed key on each shard and writing to `runs/table1_20750/`. At that point, 20,748 keys remained and disk had 611 GiB free. At $1.18131/hour, the 27.1–32.5 hour estimate implied $31.96–38.35 before transfers and waiting time.
 
 We skipped intermediate backups and planned to copy the completed run to an external drive. The backup implementation passed local fixture tests. [Backup code](../../laion_pipeline/table1_backup.py) · [Tests](../../tests/test_table1_launch.py)
 
@@ -25,3 +25,4 @@ The completion job requires both workers to record exit status 0. It then valida
 
 [Official replication guide](https://www.re-vision-initiative.org/replication) · [Official permutation guide](https://www.re-vision-initiative.org/statistics)
 
+[Full methods, checks, and historical details](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/generation_audit/launch.md)

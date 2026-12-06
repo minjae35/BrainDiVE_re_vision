@@ -58,3 +58,6 @@ Look under `runs/replication/` for the local outputs.
 - Group and participant results: `report/category.csv`, `opa_attributes.csv`, `predicted_gains.csv`, `subject_statistics.json`
 - Native voxel maps and ranked panels: `report/voxel_maps.pdf`, `report/*_categories.jpg`, `*_OPA.jpg`, `sub-01_FFA_OFA.jpg`
 
+[Vast billing components](https://github.com/vast-ai/docs/blob/main/guides/reference/billing.mdx)
+
+[Full Figure/Table crosswalk, participant details, and pilot-era expansion estimates](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/replication-results.md)

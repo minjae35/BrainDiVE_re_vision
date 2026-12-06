@@ -78,9 +78,10 @@ From the project root in braindive, supply a new output directory. The replay ru
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /venv/braindive/bin/python -Bm laion_pipeline.opa_robustness references/opa_robustness/new_results
 ```
 
-
+Codex assisted with the analyses, figures, and draft. Author validation and disclosure remain part of submission review.
 
 [Frozen replication protocol](../replication-protocol.md) · [Behavioral protocol](../submission_audit/review-response.md) · [voxel draws](results/voxel_draws.csv) · [covariate overlap](results/covariates.csv) · [design diagnostics](results/design.csv) · [subtype support](results/subtypes.csv) · [repeat exceptions](results/repeat_exceptions.csv)
 
 [Original study](https://doi.org/10.52202/075280-3310) · [Official template](https://docs.google.com/document/d/13Y4ogeLLi1Ih_VXSDonKNESsUk8d8hvYKGE_-_mysCw/edit) · [Submission instructions](https://re-vision-initiative.org/submission) · [Initiative scope](https://re-vision-initiative.org/replication)
 
+[Full comparisons, checks, and methodological details](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/opa_robustness/README.md)

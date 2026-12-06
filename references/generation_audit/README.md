@@ -83,13 +83,14 @@ The second command verifies the private archive and narrow-ROI ranking. To score
 HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=8 /venv/braindive/bin/python -B -m laion_pipeline.candidate_transfer NEW_DIRECTORY
 ```
 
-## Paper-scale design
+## Paper-scale design and budget
 
 The selected design added 20,750 images, with 750 at γ = 100 and 20,000 at γ = 130. Matching the first 100 seeds compares guidance scales at fixed pool size. At γ = 130, the first 100 are also a subset of the 1,000-candidate pool, allowing a pool-size comparison at fixed guidance. A guidance-by-size interaction would require the full crossed design.
 
-[Frozen protocol](protocol.md) · [Preflight](preflight.md)
+The budget assumed 9.388 seconds and 413,352 bytes per broad image and record, $1.1813/hour for two GPUs, and up to 20% scheduling allowance. The estimate was 54.1 GPU-hours, 27.1–32.5 elapsed hours, USD 32.0–38.4, and 8.58 GB before headroom. [Frozen protocol](protocol.md) · [Preflight](preflight.md)
 
-[Inventory check](check_runs.py) · [Epoch-fixed original Table 1 analogue](../submission_audit/results/table1.csv) · [Target and relative responses](../readiness/data/encoder_pairs.csv) · [Existing H3 results](../opa_methods/README.md) · [Retinotopy evidence](../opa_retinotopy/README.md)
+[Inventory check](check_runs.py) · [Epoch-fixed original Table 1 analogue](../submission_audit/results/table1.csv) · [Target and relative responses](../readiness/data/encoder_pairs.csv) · [Existing H3 results](../opa_methods/README.md) · [Retinotopy evidence](../opa_retinotopy/README.md) · [Prior instance-rate and throughput record](../replication-results.md)
 
 [Official source](https://github.com/aluo-x/BrainDiVE/tree/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37) · [Official guidance note](https://github.com/aluo-x/BrainDiVE/blob/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37/README.md) · [Original execution parameters](https://github.com/aluo-x/BrainDiVE/blob/1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37/run_brain_guidance_category.py)
 
+[Full methods, checks, and historical details](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/generation_audit/README.md)

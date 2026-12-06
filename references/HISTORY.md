@@ -20,3 +20,5 @@ The links below lead to earlier, more detailed versions of the research notes. C
 | Submission readiness | [View](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/readiness/CHECKLIST.md) |
 | Human evaluation readiness | [View](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/readiness/HUMAN.md) |
 | Reviewer package | [View](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/readiness/PACKAGE.md) |
+
+The [Engram checkout used for the Axon restart](https://github.com/minjae35/BrainDiVE_re_vision/tree/a9f208d1a664406759ee636de6da09400d27b45b) also preserves the later protocol revisions, pilot budgets and proposed observer-study estimates. The published main and this checkout had identical tracked analysis code and result files.

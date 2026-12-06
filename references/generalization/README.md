@@ -67,3 +67,4 @@ From the project root, run `python -m laion_pipeline.generalization_analysis <ne
 
 [Original BrainDiVE paper](https://arxiv.org/pdf/2306.03089)
 
+[Full tables and diagnostics](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/generalization/README.md)

@@ -8,9 +8,9 @@ The archive contains 250 FFA/OFA and 250 OPA entries, with 25 per participant an
 
 Matching the ranked fractions still yields a different panel count from the original. The FFA realism result followed the original direction in 5/5 participants over all seeds and 2/5 on the top-five sets. [Blinding, questions, and scoring](../submission_audit/review-response.md)
 
-## Observer sessions
+## Observer time and cost
 
-The proposed design uses seven groups of ten adults, with 75 judgments per observer (5,250 total).
+Seven groups of ten adults would make 75 judgments each, for 5,250 total. At 30–45 seconds per judgment and five minutes for consent and practice, this is 49.6–71.5 paid hours, or USD 893–1,286 at USD 18/hour. Fees, replacements, institutional costs, and taxes are separate. The budget follows the original allocation. It assumes the existing images and estimates effort only.
 
 ## Columbia review and stimulus rights
 
@@ -18,3 +18,4 @@ If we run the observer study through Columbia, we would submit the protocol in R
 
 Before piloting or recruiting, we would need a written determination for this study and permission to show the LAION-fMRI natural images to remote raters. [Stimulus terms](https://laion-fmri.hebartlab.com/terms)
 
+[Full audit and supporting detail](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/readiness/HUMAN.md)

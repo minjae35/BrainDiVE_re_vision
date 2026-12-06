@@ -67,3 +67,4 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /venv/braindive/bin/python -Bm laion_pi
 
 [Official Generalization Guide](https://www.re-vision-initiative.org/generalization) · [Official split definitions](https://laion-fmri.hebartlab.com/train_test_splits.html) · [Submission instructions](https://re-vision-initiative.org/submission) · [Original BrainDiVE paper and supplement](https://arxiv.org/pdf/2306.03089) · [Initiative scope](https://www.re-vision-initiative.org/replication)
 
+[Full comparisons, checks, and methodological details](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/opa_methods/README.md)

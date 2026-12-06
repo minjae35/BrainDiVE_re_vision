@@ -81,3 +81,4 @@ Run from the project root in braindive with a new output path under an existing 
 /venv/braindive/bin/python -m laion_pipeline.roi_generalization references/generalization/roi_check
 ```
 
+[Full tables and diagnostics](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/generalization/roi/README.md)

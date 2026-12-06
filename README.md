@@ -15,7 +15,7 @@ BrainDiVE_re_vision/
 
 ## Original BrainDiVE code
 
-The original implementation is available in the [official BrainDiVE repository](https://github.com/aluo-x/BrainDiVE).  
+The authors provide the original implementation in the [official BrainDiVE repository](https://github.com/aluo-x/BrainDiVE).
 This study used commit `1a42c6e2e2b534b8a28ef2a968fd6ffe1ea4cd37`.
 
 ### Setup

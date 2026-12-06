@@ -1,6 +1,6 @@
 # Table 1 generation preflight
 
-The CPU preflight on 19 November 2026 (UTC) checked the planned image pool and input identities before generation began. The protocol was frozen at `81613d2b02d1ccedd9c7683a471438d4f1e312ba`. [Protocol](protocol.md) · [First GPU jobs](launch.md)
+The CPU preflight on 19 November 2026 (UTC) verified the planned pool and input identities before generation began (0 images generated). The protocol was frozen at `81613d2b02d1ccedd9c7683a471438d4f1e312ba`. [Protocol](protocol.md) · [First GPU jobs](launch.md)
 
 ## Seed coverage
 
@@ -27,7 +27,7 @@ The worker uses FP16 SD with batch size one and timm 1.0.31. DPM-Solver++ uses o
 
 ## Launch checks
 
-Both RTX 4090 GPUs were available, and container storage had 611 GiB free (`workspace_is_volume=false`).
+Both RTX 4090 GPUs were available, and container storage had 611 GiB free (`workspace_is_volume=false`). At $1.1813116 per instance-hour, the balanced estimate was 54.11 GPU-hours, 27.06 elapsed hours, and $31.96. A 20% allowance raised elapsed time to 32.47 hours and cost to $38.35. The 8.58 GB payload estimate rose to 10.29 GB with headroom, before transfers, retries, and ancillary storage.
 
 Each shard enumerates 10,375 keys under `runs/table1_20750/` and takes an exclusive lock. Completions are published atomically after the image, identity, and trace pass validation. The worker checks old records before reuse and preserves failed attempts. CPU fixtures covered interruption, retry, corruption, and skip paths. End-to-end GPU validation followed in the launch check linked above.
 
@@ -41,3 +41,6 @@ HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES='' /venv/braindive/bin/python -B -m laion_
 
 [Worker](../../laion_pipeline/table1_generation.py) · [Resume and coverage tests](../../tests/test_table1_generation.py)
 
+[Vast pricing](https://docs.vast.ai/guides/instances/pricing)
+
+[Full methods, checks, and historical details](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/generation_audit/preflight.md)

@@ -64,3 +64,4 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES='' /venv/braindive
 
 [Release documentation at the audited commit](https://github.com/ViCCo-Group/LAION-fMRI/blob/cf5f97404f654410db75964210cefe5fa04f9d77/docs/source/retinotopy.rst) · [Official ROI definitions](https://laion-fmri.hebartlab.com/rois.html)
 
+[Full comparisons, checks, and methodological details](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/opa_retinotopy/README.md)

@@ -1,6 +1,6 @@
 # Prospective Table 1 candidate-pool and guidance comparison
 
-**Status.** Archived design for the completed paper-scale run. We prepared this protocol after the γ = 100 pilot and its finite-pool audit, but before generating the γ = 130 images. The completed run and its results are reported separately. Any later amendment should have a dated rationale and be reported separately. The historical Table 1 comparison remains primary for the completed replication.
+**Status.** Archived design for the completed paper-scale run. We prepared this protocol after the γ = 100 pilot and its finite-pool audit, but before generating the γ = 130 images. At the design stage it was submitted for author approval and future images and scores were unobserved. The completed run and its results are reported separately. Any later amendment should have a dated rationale and be reported separately. The historical Table 1 comparison remains primary for the completed replication.
 
 ## Cells and estimands
 

@@ -58,5 +58,6 @@ After decoding left and right to ROI, report nominal Krippendorff α, observed p
 
 Submit the recruitment, consent, withdrawal, risks, compensation, data minimization, and retention plans to the responsible IRB or ethics committee. Obtain written approval or a determination of exemption or non-applicability before piloting or recruiting. Confirm natural-image display and transfer rights. If the design uses generated images only, revise and preregister the estimand. [Data access terms](https://laion-fmri.hebartlab.com/data_access.html)
 
-[U.S. OHRP decision charts](https://www.hhs.gov/ohrp/regulations-and-policy/decision-charts-2018/index.html)
+[Korean Law Information Center, Article 15](https://www.law.go.kr/lsInfoP.do?ancYnChk=0&lsId=009628) · [Enforcement Rule, Article 13](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lspttninfSeq=75929) · [U.S. OHRP decision charts](https://www.hhs.gov/ohrp/regulations-and-policy/decision-charts-2018/index.html)
 
+[Full design and review record](https://github.com/minjae35/BrainDiVE_re_vision/blob/81d4a51b6ec98e2e2a0234899a68d4f212f77a44/references/submission_audit/review-response.md)
